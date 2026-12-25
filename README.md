@@ -4,6 +4,16 @@
 
 An auto lower-third and countdown player for music chart fans. One web page, no video editor.
 
+## 致敬爱看木JJ：过去式和现在时
+
+**过去式。** 以前我们都是守着这些视频博主做的榜单剪辑看。他们做得真好，那些酷炫的信息栏（lower third）效果，我当时自己根本不会弄，可又特别想用自己的歌单来邯郸学步一下。
+
+**现在时。** Billboard 没有以前那么受关注了，但这个念头我一直记着。现在 AI 帮我把它变成了现实：打开一个网页，自己的歌单也能倒数播放，信息栏自己跳出来。
+
+这个名字你随意。给它开一个你自己的命名空间就好，叫 myboard、mybb、mybillboard，或者别的什么都可以。
+
+*这只是我个人的致敬。本项目与爱看木JJ、与 Billboard 都没有任何关联，也没有获得他们的认可。*
+
 ## 功能
 
 - 周榜 / 月榜，Top 10 / Top 20
