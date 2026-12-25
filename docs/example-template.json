@@ -1,0 +1,14 @@
+{
+  "format": "myboard-lower-third",
+  "version": 1,
+  "name": { "zh": "蓝底示例", "en": "Blue Example" },
+  "author": "MyBoard",
+  "layout": "bar",
+  "motion": "wipe",
+  "background": { "color": "#12305c", "opacity": 100 },
+  "border": { "opacity": 0 },
+  "rank": { "background": "#f2c230", "color": "#12305c" },
+  "title": { "color": "#ffffff", "font": "sans" },
+  "artist": { "color": "#c3d0e4" },
+  "stats": { "fields": ["move", "peak", "weeks"], "labelColor": "#a9bbd6" }
+}

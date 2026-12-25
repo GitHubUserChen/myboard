@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MyBoard</title>
-<meta name="description" content="用网页做榜单倒数，名次和升降信息栏自动出现。支持周榜、月榜和听歌记录导入。">
+<meta name="description" content="用网页做榜单倒数，名次和升降信息栏自动出现。贴一份排名就能用，也支持导入听歌记录。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500;1,6..72,600&display=swap">
+<link rel="stylesheet" href="lower-third.css">
 <style>
 :root{
   --paper:#fff;
@@ -29,6 +30,7 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;border-radius:0;padding:0}
@@ -131,7 +133,7 @@ main{max-width:920px;margin:0 auto;padding:0 20px 72px}
 /* ---------- Original Chart Rows (Zero Jump on Expand) ---------- */
 .cols,.row{
   display:grid;
-  grid-template-columns:52px 42px 76px minmax(0,1fr) 52px 52px 52px 52px 18px;
+  grid-template-columns:var(--chart-cols,52px 42px 76px minmax(0,1fr) 52px 52px 52px 52px 18px);
   gap:0 14px;align-items:center;
 }
 .cols{
@@ -345,169 +347,13 @@ footer{margin-top:28px;font-size:12px;color:var(--muted)}
 .shield{position:absolute;inset:0;z-index:2;background:transparent;pointer-events:auto}
 .shield.pass{pointer-events:none}
 
-/* ---------- Lower Third System (4 Broadcast Styles × 2 Positions) ---------- */
+/* ---------- Lower Third Slots (the bar itself lives in lower-third.css) ---------- */
 .lt-host-overlay{position:absolute;left:22px;right:22px;bottom:22px;z-index:3;pointer-events:none}
 .lt-host-below{margin-top:10px;min-height:80px;position:relative}
 .lt-host-overlay:empty,.lt-host-below:empty{display:none;min-height:0;margin:0}
-
-.ticker{
-  display:flex;align-items:stretch;overflow:hidden;
-  opacity:0;transform:translateY(18px);
-  transition:opacity .45s cubic-bezier(.16,1,.3,1), transform .5s cubic-bezier(.16,1,.3,1);
-  will-change:transform,opacity;
-}
-.ticker.lt-in{opacity:1;transform:translateY(0)}
-.ticker.lt-out{
-  opacity:0;transform:translateY(22px);
-  transition:opacity .38s cubic-bezier(.7,0,.84,0), transform .44s cubic-bezier(.7,0,.84,0);
-}
-.ticker.lt-hidden{opacity:0;visibility:hidden;pointer-events:none}
-
-.t-rank{
-  min-width:86px;display:flex;align-items:center;justify-content:center;
-  font:400 48px/1 var(--cond);font-variant-numeric:tabular-nums;padding:0 14px;
-  transform:translateY(100%);opacity:0;
-  transition:transform .48s cubic-bezier(.16,1,.3,1), opacity .35s ease;
-}
-.t-rank small{display:none}
-.ticker.lt-in .t-rank{transform:translateY(0);opacity:1}
-
-.t-name{
-  flex:1 1 0;min-width:0;padding:12px 20px;display:flex;flex-direction:column;justify-content:center;
-  transform:translateY(14px);opacity:0;
-  transition:transform .45s cubic-bezier(.16,1,.3,1) .09s, opacity .4s ease .09s;
-}
-.ticker.lt-in .t-name{transform:translateY(0);opacity:1}
-.t-name b{font:600 24px/1.18 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t-name b.latin{font-style:italic}
-.t-name span{font-size:13px;opacity:.74;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
-
-.t-stats{
-  display:flex;align-items:stretch;overflow:hidden;max-width:0;opacity:0;
-  transition:max-width .52s cubic-bezier(.22,1,.36,1) .18s, opacity .35s ease .18s;
-}
-.ticker.lt-in .t-stats{max-width:440px;opacity:1}
-.ticker.lt-out .t-stats{max-width:0;opacity:0;transition:max-width .3s cubic-bezier(.7,0,.84,0), opacity .22s ease}
-.t-stat{
-  display:flex;flex-direction:column;justify-content:center;align-items:center;
-  min-width:78px;margin:11px 0;padding:0 10px;
-  transform:translateY(8px);opacity:0;
-  transition:transform .34s cubic-bezier(.16,1,.3,1), opacity .3s ease;
-}
-.ticker.lt-in .t-stat:nth-child(1){transform:none;opacity:1;transition-delay:.26s}
-.ticker.lt-in .t-stat:nth-child(2){transform:none;opacity:1;transition-delay:.33s}
-.ticker.lt-in .t-stat:nth-child(3){transform:none;opacity:1;transition-delay:.40s}
-.ticker.lt-in .t-stat:nth-child(4){transform:none;opacity:1;transition-delay:.47s}
-.t-stat b{
-  display:inline-flex;align-items:center;justify-content:center;gap:4px;
-  font:400 25px/1.12 var(--cond);white-space:nowrap;font-variant-numeric:tabular-nums;
-}
-.mv-reel-clip{display:inline-block;vertical-align:middle;overflow:hidden;height:1.15em;line-height:1.15}
-.mv-reel-stack{display:block;will-change:transform}
-.mv-reel-stack i{font-style:normal;display:flex;align-items:center;justify-content:center;gap:4px;height:1.15em;line-height:1}
-.mv-reel-stack .mv-ico{width:12px;height:9px;transform:translateY(-.5px)}
 .recap-mv{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;font:400 15px/1 var(--cond);color:#9e9a92;letter-spacing:.03em}
 .recap-mv>span{display:block;line-height:1}
 .recap-mv .mv-ico{width:9px;height:7px;transform:translateY(-.5px)}
-.t-stat>span{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.62;white-space:nowrap;margin-top:2px}
-.t-stat.mv-up b{color:#34d399}
-.t-stat.mv-down b{color:#f87171}
-.t-stat.mv-new b{color:#fb923c}
-.t-stat.mv-re b{color:#fbbf24}
-
-/* Style 1: Broadcast Frosted — Smoked Studio Glass (Sharp Broadcast Geometry) */
-.ticker,
-.ticker.style-glass,
-.ticker.style-editorial,
-.ticker.style-neon,
-.ticker.style-minimal,
-.ticker.style-custom{border-radius:0}
-
-.ticker.style-glass{
-  background:rgba(15,15,17,.80);
-  backdrop-filter:blur(20px) saturate(1.25);-webkit-backdrop-filter:blur(20px) saturate(1.25);
-  border:1px solid rgba(255,255,255,.14);color:#faf8f5;
-  box-shadow:0 12px 36px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.09);
-}
-.ticker.style-glass .t-rank{background:var(--red);color:#fff}
-.ticker.style-glass .t-stat{border-left:1px solid rgba(255,255,255,.12)}
-
-/* Style 2: Editorial Print — Warm Archival Paper Chyron */
-.ticker.style-editorial{
-  background:#faf8f5;color:#141311;
-  box-shadow:0 14px 36px rgba(0,0,0,.38), 0 0 0 1px rgba(20,19,17,.08);
-}
-.ticker.style-editorial .t-rank{background:var(--red);color:#fff}
-.ticker.style-editorial .t-name span{color:#57534e;opacity:1}
-.ticker.style-editorial .t-stat{border-left:1px solid #e2ddd4}
-.ticker.style-editorial .t-stat>span{color:#706b63;opacity:1}
-.ticker.style-editorial .t-stat.mv-up b{color:var(--up)}
-.ticker.style-editorial .t-stat.mv-down b{color:var(--down)}
-.ticker.style-editorial .t-stat.mv-new b{color:var(--red)}
-.ticker.style-editorial .t-stat.mv-re b{color:var(--re)}
-
-/* Style 3: Dark Studio — Matte Broadcast Console Bar */
-.ticker.style-neon{
-  background:#131315;
-  border:1px solid rgba(255,255,255,.11);
-  border-left:4px solid var(--red);
-  color:#faf8f5;
-  box-shadow:0 12px 32px rgba(0,0,0,.48);
-}
-.ticker.style-neon .t-rank{
-  background:rgba(255,255,255,.03);color:#faf8f5;
-  border-right:1px solid rgba(255,255,255,.10);
-  min-width:92px;
-}
-.ticker.style-neon .t-rank small{
-  display:inline;font:400 20px/1 var(--cond);
-  color:var(--red);margin-right:3px;align-self:center;
-}
-.ticker.style-neon .t-stat{border-left:1px solid rgba(255,255,255,.09)}
-
-/* Style 4: Minimal Cinema — Translucent Film Chyron */
-.ticker.style-minimal{
-  background:linear-gradient(90deg, rgba(8,8,10,.86) 0%, rgba(8,8,10,.62) 68%, rgba(8,8,10,.16) 100%);
-  color:#fff;
-  border-left:2px solid rgba(255,255,255,.88);
-  text-shadow:0 1px 6px rgba(0,0,0,.55);
-}
-.ticker.style-minimal .t-rank{background:transparent;color:#fff;min-width:66px;font-size:40px}
-.ticker.style-minimal .t-stat{border-left:1px solid rgba(255,255,255,.16)}
-.lt-host-below .ticker.style-minimal{
-  background:linear-gradient(90deg, rgba(24,24,27,.95) 0%, rgba(18,18,20,.65) 100%);
-  text-shadow:none;
-}
-
-/* Style 5: Custom User Template (Driven by CSS Custom Properties, Sharp Corners) */
-.ticker.style-custom{
-  background:var(--clt-bg, rgba(16,16,18,.84));
-  backdrop-filter:blur(var(--clt-blur, 16px));
-  -webkit-backdrop-filter:blur(var(--clt-blur, 16px));
-  color:var(--clt-text, #faf8f5);
-  border:1px solid var(--clt-border, rgba(255,255,255,.14));
-  border-left:var(--clt-accent-w, 4px) solid var(--clt-accent, #c92a1d);
-  box-shadow:0 12px 32px rgba(0,0,0,.42);
-}
-.ticker.style-custom .t-rank{
-  background:var(--clt-rank-bg, #c92a1d);
-  color:var(--clt-rank-text, #ffffff);
-  min-width:var(--clt-rank-w, 86px);
-}
-.ticker.style-custom .t-rank small{
-  display:var(--clt-hash-disp, none);
-  font:400 20px/1 var(--cond);color:var(--clt-accent, #c92a1d);margin-right:3px;
-}
-.ticker.style-custom .t-name{padding:var(--clt-pad-y, 12px) 20px}
-.ticker.style-custom .t-name b{font-family:var(--clt-font, var(--serif))}
-.ticker.style-custom .t-name span{color:var(--clt-sub, #b4b0a8);opacity:1}
-.ticker.style-custom .t-stat{border-left:1px solid var(--clt-border, rgba(255,255,255,.14))}
-.ticker.style-custom .t-stat>span{color:var(--clt-sub, #b4b0a8);opacity:.85}
-.ticker.style-custom.hide-move #t-move-box,
-.ticker.style-custom.hide-move .d-move-box{display:none}
-.ticker.style-custom.hide-plays .t-plays-box{display:none}
-.ticker.style-custom.hide-peak .t-peak-box{display:none}
-.ticker.style-custom.hide-on .t-on-box{display:none}
 
 /* ---------- Custom Lower Third Template Designer Modal ---------- */
 .lt-designer-modal{
@@ -528,8 +374,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted)}
   display:flex;align-items:flex-end;padding:20px;margin-bottom:18px;
 }
 .lt-preview-stage::before{
-  content:"LIVE PREVIEW · 16:9";position:absolute;top:12px;left:14px;
-  font:700 10px/1 var(--sans);letter-spacing:.14em;color:rgba(255,255,255,.4);
+  content:none;
 }
 .lt-preview-btn{
   position:absolute;top:10px;right:12px;
@@ -537,7 +382,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted)}
   font-size:11px;font-weight:600;color:#e5e2dc;background:rgba(0,0,0,.35);
 }
 .lt-preview-btn:hover{background:rgba(255,255,255,.14);color:#fff}
-.lt-preview-stage .ticker{width:100%}
+.lt-preview-host{width:100%}
 .lt-presets-bar{
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.10);
@@ -748,6 +593,63 @@ footer{margin-top:28px;font-size:12px;color:var(--muted)}
 .stage .src-tag.yt{color:#d47a7a}
 .stage .src-tag.bili{color:#6eb0cf}
 
+.recap.silent .recap-now{visibility:hidden}
+.recap-champ-meta:not(:has(strong,a,.recap-src)){display:none}
+/* ---------- Make-a-chart Modal: tabs and ranking table ---------- */
+.modal.maker{width:min(860px,100%)}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--ink);margin-bottom:18px}
+.tabs button{padding:0 0 9px;font-size:13.5px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.rk-meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:20px}
+.rk-meta label,.rk-label{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}
+.rk-meta input{width:100%;border:0;border-bottom:1px solid var(--ink);background:none;padding:6px 0;font-size:16px;font-weight:600;color:var(--ink)}
+.rk-meta input:focus{outline:none;border-bottom-color:var(--red)}
+.rk-periods{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px;font-size:12px}
+.rk-label{margin-top:18px}
+.rk-paste{margin-top:6px;min-height:92px}
+.rk-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:10px}
+.rk-msg{font-size:12.5px;color:var(--muted);flex:1 1 200px;text-align:right}
+.rk-msg.bad{color:var(--down);font-weight:600}
+.rk-table{margin-top:16px;border-top:2px solid var(--ink)}
+.rk-row{display:grid;grid-template-columns:var(--rk-cols);gap:0 12px;align-items:center;border-bottom:1px solid var(--hair)}
+.rk-head{font-size:11px;font-weight:700;color:var(--muted)}
+.rk-head span{padding:7px 0}
+.rk-no{font:400 22px/1 var(--rank-font);text-align:center;font-variant-numeric:tabular-nums}
+.rk-row input{width:100%;min-width:0;border:0;background:none;padding:10px 0;color:var(--ink)}
+.rk-row input::placeholder{color:#a8a8a8}
+.rk-row input:focus{outline:none;box-shadow:inset 0 -2px 0 var(--red)}
+.rk-row input.bad{box-shadow:inset 0 -2px 0 var(--down);color:var(--down)}
+.rk-row .n{text-align:center}
+.rk-acts{display:flex;justify-content:flex-end}
+.rk-acts button{width:26px;height:30px;color:var(--muted);font-size:15px;line-height:1}
+.rk-acts button:hover:not(:disabled){color:var(--red)}
+.demo-cta{margin:16px 0 0;font-size:13px;color:var(--muted)}
+.demo-cta[hidden]{display:none}
+.demo-cta button{font-weight:700;color:var(--ink);border-bottom:1px solid var(--ink)}
+.demo-cta button:hover{color:var(--red);border-color:var(--red)}
+.cover-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:16px;font-size:12px;color:var(--muted)}
+.cover-row select{font-size:12px}
+.link-local{font-size:11px;font-weight:700;border-bottom:1px solid currentColor}
+.lt-text{width:100%;background:#151517;color:#faf8f5;border:1px solid rgba(255,255,255,.16);border-radius:4px;padding:5px 8px;font-size:12px}
+.lt-color-row .ctrl-select{flex:1;min-width:0}
+.lt-color-row code + .ctrl-select{flex:0 0 auto}
+.lt-color-row input[type=range]{min-width:0}
+#ltd-msg{flex:1 1 100%;margin:0;color:#e5e2dc}
+#ltd-msg:empty{display:none}
+@media (max-width:640px){
+  .ds-state{display:none}
+  .pill-btn{white-space:nowrap}
+  .rk-meta{grid-template-columns:1fr;gap:12px}
+  .rk-head{display:none}
+  .rk-row{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 72px;padding:4px 0}
+  .rk-row .rk-no{grid-row:1/3}
+  .rk-row .rk-acts{grid-column:4;grid-row:1}
+  .rk-row .rk-acts button:not(:last-child){display:none}
+  .rk-row .rk-link{grid-column:2/4}
+  .rk-row input{font-size:16px;padding:7px 0}
+  .rk-msg{text-align:left}
+}
+
 /* ---------- Data Import Modal ---------- */
 .modal-backdrop{
   position:fixed;inset:0;z-index:50;
@@ -875,6 +777,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted)}
     width:calc(100% + 16px);margin:0 -8px;padding:13px 8px;
     grid-template-columns:34px 36px 58px minmax(0,1fr) 16px;gap:0 10px;
   }
+  .no-move .row{grid-template-columns:34px 58px minmax(0,1fr) 16px}
   .row>.num{display:none}
   .rank{font-size:26px}
   .title{font-size:17.5px}
@@ -895,18 +798,28 @@ footer{margin-top:28px;font-size:12px;color:var(--muted)}
   .modal{padding:20px 18px}
   .lt-host-overlay{left:10px;right:10px;bottom:10px}
   .lt-host-below{min-height:132px;overflow:hidden}
-  .ticker{flex-wrap:wrap}
-  .t-rank{min-width:58px;font-size:34px}
-  .t-name{padding:8px 14px}
-  .t-name b{font-size:19px}
-  .t-stats{
-    flex:1 0 100%;max-width:100%!important;height:58px;
-    transition:opacity .35s ease .16s;
-  }
-  .ticker.lt-in .t-stats{opacity:1}
-  .ticker.lt-out .t-stats{opacity:0;transition:opacity .22s ease}
-  .t-stat{flex:1;min-width:0;margin:6px 0;padding:0 4px}
-  .t-stat:first-child{border-left:0}
+}
+/* 手机 / 竖屏平板 / 矮屏：16:9 画框装不下十首，总览出现时让画框随内容长高 */
+@media (max-width:700px), (max-height:500px), (orientation:portrait) and (max-width:1024px){
+  .stage .screen:has(> .recap.show){aspect-ratio:auto}
+  .stage .screen:has(> .recap.show) > .recap{position:relative;padding:14px 12px}
+  .stage .screen:has(> .recap.show) ~ .lt-host-below{display:none}
+  .recap-head{flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:10px}
+  .recap-head-left{gap:6px 10px}
+  .recap-now{white-space:normal}
+  .recap-body{flex:none;gap:6px}
+  .recap-champ-art{display:none}
+  .recap-champ-info{padding:7px 12px}
+  .recap-champ-meta{padding:5px 12px}
+  .recap-grid{gap:3px;padding-right:0;overflow:visible}
+  .recap-item{grid-template-columns:32px minmax(0,1fr) 34px auto;gap:0 8px;padding-right:6px}
+  .recap-meta{flex-direction:column;align-items:stretch;gap:1px;padding:3px 0}
+  .recap-src{padding:3px 5px;letter-spacing:.02em}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .stage-in:has(.recap.show){max-width:760px}
+  .recap-body{grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:12px}
+  .recap-item{min-height:32px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.15s!important}
@@ -938,6 +851,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted)}
   <div class="share-banner" id="share-banner" hidden>
     <span id="share-banner-txt">正在查看他人分享的榜单快照</span>
   </div>
+  <p class="demo-cta" id="demo-cta" hidden><span data-i18n="demoCta"></span> <button type="button" id="demo-cta-btn" data-i18n="demoCtaBtn"></button></p>
   <section class="hero">
     <div>
       <div class="hero-kicker" id="hero-kicker">PERSONAL MUSIC COUNTDOWN</div>
@@ -952,6 +866,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted)}
       <select class="size-select" id="size" aria-label="Chart size">
         <option value="10">Top 10</option>
         <option value="20">Top 20</option>
+        <option value="100" hidden></option>
       </select>
       <button class="share-btn" id="open-share" aria-label="分享" title="分享">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 5.5L8 2l3.5 3.5M3 10.5v3h10v-3"/></svg>
@@ -1061,13 +976,7 @@ footer{margin-top:28px;font-size:12px;color:var(--muted)}
           </select>
         </label>
         <label class="ctrl-label"><span id="lbl-lt-style">信息栏</span>
-          <select class="ctrl-select" id="lt-style">
-            <option value="glass">演播室半透</option>
-            <option value="editorial" selected>现代刊物</option>
-            <option value="neon">深色演播</option>
-            <option value="minimal">极简影院</option>
-            <option value="custom">自定义模板</option>
-          </select>
+          <select class="ctrl-select" id="lt-style"></select>
         </label>
         <button class="stage-pill" id="open-lt-designer">设计模板</button>
         <label class="ctrl-label"><span id="lbl-lt-pos">位置</span>
@@ -1098,154 +1007,38 @@ footer{margin-top:28px;font-size:12px;color:var(--muted)}
   </div>
 </div>
 
-<!-- Lower Third Reusable Template Node (moved between #lt-overlay and #lt-below) -->
-<div hidden id="lt-park">
-  <div class="ticker style-editorial lt-hidden" id="ticker">
-    <div class="t-rank"><small>#</small><span id="t-rank"></span></div>
-    <div class="t-name"><b id="t-song"></b><span id="t-artist"></span></div>
-    <div class="t-stats">
-      <div class="t-stat" id="t-move-box"><b id="t-move"></b><span id="t-move-l">升降</span></div>
-      <div class="t-stat t-plays-box"><b id="t-plays"></b><span id="t-plays-l">播放</span></div>
-      <div class="t-stat t-peak-box"><b id="t-peak"></b><span id="t-peak-l">最高</span></div>
-      <div class="t-stat t-on-box"><b id="t-on"></b><span id="t-on-l">在榜</span></div>
-    </div>
-  </div>
-</div>
-
-<!-- Custom Lower Third Template Designer Modal -->
-<div class="modal-backdrop" id="lt-designer-modal" hidden role="dialog" aria-modal="true" aria-label="Lower Third Designer">
+<!-- Lower Third Template Designer: the controls are built from LowerThird.SCHEMA -->
+<div class="modal-backdrop" id="lt-designer-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ltd-title">
   <div class="lt-designer-modal">
     <div class="modal-head">
       <div>
-        <h3 id="ltd-title">自定义信息栏模板设计</h3>
-        <p id="ltd-sub">实时调整直角广播信息栏的配色、透明度、字体、显示字段与停留时长，立即生效并本地保存。</p>
+        <h3 id="ltd-title" data-i18n="ltdTitle"></h3>
+        <p data-i18n="ltdSub"></p>
       </div>
       <button class="modal-close" id="close-lt-designer" aria-label="Close">×</button>
     </div>
-
     <div class="lt-preview-stage">
-      <button class="lt-preview-btn" id="ltd-replay-anim" type="button">预览进出场动画</button>
-      <div class="ticker style-custom lt-in" id="ltd-preview-ticker">
-        <div class="t-rank"><small>#</small><span>1</span></div>
-        <div class="t-name"><b class="latin">Die With A Smile</b><span>Lady Gaga、Bruno Mars</span></div>
-        <div class="t-stats">
-          <div class="t-stat d-move-box mv-up"><b><svg class="mv-ico" style="display:inline-block;vertical-align:middle;margin-right:3px;width:12px;height:9px" viewBox="0 0 12 9" aria-hidden="true"><path d="M6 0.8L11.6 7.4L9.9 8.8L6 4.2L2.1 8.8L0.4 7.4Z"/></svg>3</b><span id="ltd-st-move">升降</span></div>
-          <div class="t-stat t-plays-box"><b>16</b><span id="ltd-st-plays">播放</span></div>
-          <div class="t-stat t-peak-box"><b>1</b><span id="ltd-st-peak">最高</span></div>
-          <div class="t-stat t-on-box"><b>6</b><span id="ltd-st-on">在榜</span></div>
-        </div>
-      </div>
+      <button class="lt-preview-btn" id="ltd-replay-anim" type="button" data-i18n="ltdReplay"></button>
+      <div class="lt-preview-host" id="ltd-preview"></div>
     </div>
-
     <div class="lt-presets-bar">
-      <span id="ltd-preset-lbl">基于预设起步：</span>
-      <button class="stage-pill" type="button" data-lt-preset="glass">演播室半透</button>
-      <button class="stage-pill" type="button" data-lt-preset="editorial">现代刊物</button>
-      <button class="stage-pill" type="button" data-lt-preset="neon">深色演播</button>
-      <button class="stage-pill" type="button" data-lt-preset="minimal">极简影院</button>
+      <label class="ctrl-label"><span data-i18n="ltdBase"></span><select class="ctrl-select" id="ltd-base"></select></label>
+      <button class="stage-pill" type="button" id="ltd-import" data-i18n="ltdImport"></button>
+      <button class="stage-pill" type="button" id="ltd-export" data-i18n="ltdExport"></button>
+      <button class="stage-pill" type="button" id="ltd-delete" data-i18n="ltdDelete" hidden></button>
+      <input type="file" id="ltd-file" accept=".json,application/json" hidden>
+      <span id="ltd-msg" role="status"></span>
     </div>
-
-    <div class="lt-grid">
-      <div class="lt-field">
-        <label id="ltd-bg-lbl">背景色与透明度</label>
-        <div class="lt-color-row">
-          <input type="color" id="ltd-bg-color" value="#101012">
-          <input type="range" id="ltd-bg-alpha" min="0" max="100" value="84">
-          <code id="ltd-bg-alpha-v">84%</code>
-        </div>
-      </div>
-
-      <div class="lt-field">
-        <label id="ltd-blur-lbl">背景毛玻璃模糊</label>
-        <div class="lt-color-row">
-          <input type="range" id="ltd-blur" min="0" max="24" value="16">
-          <code id="ltd-blur-v">16px</code>
-        </div>
-      </div>
-
-      <div class="lt-field">
-        <label id="ltd-border-lbl">边框线透明度</label>
-        <div class="lt-color-row">
-          <input type="range" id="ltd-border-alpha" min="0" max="45" value="14">
-          <code id="ltd-border-v">14%</code>
-        </div>
-      </div>
-
-      <div class="lt-field">
-        <label id="ltd-rank-lbl">排名块背景 / 文字色</label>
-        <div class="lt-color-row">
-          <input type="color" id="ltd-rank-bg" value="#c92a1d">
-          <input type="color" id="ltd-rank-text" value="#ffffff">
-          <label class="lt-checks" style="margin:0"><input type="checkbox" id="ltd-rank-hash"><span>#</span></label>
-        </div>
-      </div>
-
-      <div class="lt-field">
-        <label id="ltd-text-lbl">歌名 / 歌手文字色</label>
-        <div class="lt-color-row">
-          <input type="color" id="ltd-text-color" value="#faf8f5">
-          <input type="color" id="ltd-sub-color" value="#b4b0a8">
-        </div>
-      </div>
-
-      <div class="lt-field">
-        <label id="ltd-accent-lbl">左侧强调条颜色与宽度</label>
-        <div class="lt-color-row">
-          <input type="color" id="ltd-accent-color" value="#c92a1d">
-          <select class="ctrl-select" id="ltd-accent-w" style="flex:1">
-            <option value="0">0px</option>
-            <option value="2">2px</option>
-            <option value="4" selected>4px</option>
-            <option value="6">6px</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="lt-field">
-        <label id="ltd-font-lbl">歌名字体</label>
-        <select class="ctrl-select" id="ltd-font">
-          <option value="serif" selected>刊物衬线 (Newsreader)</option>
-          <option value="sans">现代无衬线 (Sans)</option>
-          <option value="cond">压缩标题 (Anton)</option>
-        </select>
-      </div>
-
-      <div class="lt-field">
-        <label id="ltd-density-lbl">高度密度</label>
-        <select class="ctrl-select" id="ltd-density">
-          <option value="compact">紧凑 (Compact)</option>
-          <option value="standard" selected>标准 (Standard)</option>
-          <option value="tall">宽大 (Broadcast)</option>
-        </select>
-      </div>
-
-      <div class="lt-field">
-        <label id="ltd-dur-lbl">信息栏停留时长（不超过单曲时长）</label>
-        <div class="lt-color-row">
-          <input class="lt-dur-input" id="ltd-dur-sec" type="number" min="2" max="15" step="0.5" value="10">
-          <button class="lt-dur-auto active" id="ltd-dur-auto" type="button">默认 2/3</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="lt-field" style="margin-top:16px">
-      <label id="ltd-fields-lbl">右侧数据指标显示</label>
-      <div class="lt-checks">
-        <label><input type="checkbox" id="ltd-show-move" checked><span id="ltd-ck-move">升降</span></label>
-        <label><input type="checkbox" id="ltd-show-plays" checked><span id="ltd-ck-plays">播放次数</span></label>
-        <label><input type="checkbox" id="ltd-show-peak" checked><span id="ltd-ck-peak">最高名次</span></label>
-        <label><input type="checkbox" id="ltd-show-on" checked><span id="ltd-ck-on">在榜周/月数</span></label>
-      </div>
-    </div>
-
+    <div class="lt-grid" id="ltd-grid"></div>
     <div class="modal-foot">
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn-ghost" id="ltd-reset" type="button">恢复默认</button>
-        <button class="btn-ghost" id="ltd-export" type="button">导出模板 JSON</button>
+      <div class="lt-color-row">
+        <span class="ctrl-label" data-i18n="ltdDurLbl"></span>
+        <input class="lt-dur-input" id="ltd-dur-sec" type="number" min="2" max="15" step="0.5" value="10">
+        <button class="lt-dur-auto active" id="ltd-dur-auto" type="button" data-i18n="ltdAuto23"></button>
       </div>
       <div style="display:flex;gap:8px">
-        <button class="btn-ghost" id="ltd-cancel" type="button">取消</button>
-        <button class="btn-primary" id="ltd-apply" type="button">应用自定义模板</button>
+        <button class="btn-ghost" id="ltd-cancel" type="button" data-i18n="cancel"></button>
+        <button class="btn-primary" id="ltd-apply" type="button"></button>
       </div>
     </div>
   </div>
@@ -1286,16 +1079,43 @@ footer{margin-top:28px;font-size:12px;color:var(--muted)}
 </div>
 
 <!-- Local-First Data Import Modal -->
-<div class="modal-backdrop" id="import-modal" hidden role="dialog" aria-modal="true" aria-label="Import Data">
-  <div class="modal">
+<div class="modal-backdrop" id="import-modal" hidden role="dialog" aria-modal="true" aria-labelledby="imp-title">
+  <div class="modal maker">
     <div class="modal-head">
       <div>
         <h3 id="imp-title">导入本地听歌记录</h3>
-        <p id="imp-sub">所有解析与存储均在浏览器本地完成，不会上传任何个人数据。</p>
+        <p id="imp-sub"></p>
       </div>
       <button class="modal-close" id="close-import" aria-label="Close">×</button>
     </div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-rank" data-i18n="tabRank"></button>
+      <button type="button" role="tab" id="tab-hist" data-i18n="tabHist"></button>
+    </div>
 
+    <div id="panel-rank" role="tabpanel" aria-labelledby="tab-rank">
+      <div class="rk-meta">
+        <label><span data-i18n="rkName"></span><input id="rk-name" maxlength="60" autocomplete="off" data-i18n-ph="rkNamePh"></label>
+        <label><span data-i18n="rkPeriod"></span><input id="rk-period" maxlength="40" autocomplete="off" data-i18n-ph="rkPeriodPh"></label>
+      </div>
+      <div class="rk-periods">
+        <select class="size-select" id="rk-pick" aria-label="Period"></select>
+        <button type="button" class="mini-btn" id="rk-new" data-i18n="rkNew"></button>
+        <button type="button" class="mini-btn" id="rk-del" data-i18n="rkDel"></button>
+      </div>
+      <label class="rk-label" for="rk-paste" data-i18n="rkPasteLbl"></label>
+      <textarea class="paste-area rk-paste" id="rk-paste" spellcheck="false" data-i18n-ph="rkPastePh"></textarea>
+      <div class="rk-tools">
+        <button type="button" class="mini-btn" id="rk-open" data-i18n="rkOpen"></button>
+        <button type="button" class="mini-btn" id="rk-swap" data-i18n="rkSwap"></button>
+        <span class="rk-msg" id="rk-msg" role="status"></span>
+      </div>
+      <input type="file" id="rk-file" accept=".json,.csv,.tsv,.txt,text/plain,text/csv,application/json" hidden>
+      <div class="rk-table" id="rk-table"></div>
+      <div class="rk-tools"><button type="button" class="mini-btn" id="rk-add" data-i18n="rkAdd"></button></div>
+    </div>
+
+    <div id="panel-hist" role="tabpanel" aria-labelledby="tab-hist" hidden>
     <div class="dropzone" id="dropzone" tabindex="0">
       <strong id="imp-drop-title">拖拽文件到这里，或点击选择 .json / .csv 文件（支持多选）</strong>
       <span id="imp-drop-sub">自动识别导出格式，合并多个历史分片文件</span>
@@ -1336,17 +1156,25 @@ footer{margin-top:28px;font-size:12px;color:var(--muted)}
       </div>
       <div class="preview-warn" id="imp-warn" hidden></div>
     </div>
+    </div>
 
     <div class="modal-foot">
-      <button class="btn-ghost" id="reset-demo">恢复示例数据</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-ghost" id="reset-demo">恢复示例数据</button>
+        <button class="btn-ghost" id="rk-export" data-i18n="rkExport"></button>
+      </div>
       <div style="display:flex;gap:8px">
         <button class="btn-ghost" id="cancel-import">取消</button>
+        <button class="btn-primary" id="rk-save" data-i18n="rkSave"></button>
         <button class="btn-primary" id="confirm-import" disabled>确认导入</button>
       </div>
     </div>
   </div>
 </div>
 
+<script src="lower-third.js"></script>
+<script src="templates.js"></script>
+<script src="ranking.js"></script>
 <script>
 // Product name: change it here, plus <title> in <head> and the User-Agent in api/apple.js
 const BRAND = { head: "My", tail: "Board", name: "MyBoard" };
@@ -1356,7 +1184,6 @@ const BRAND = { head: "My", tail: "Board", name: "MyBoard" };
 const I18N = {
   zh: {
     docTitle: `${BRAND.name} · 个人音乐榜单`,
-    brandTitle: BRAND.name,
     brandSub: "个人听歌趋势与倒数节目",
     week: "周榜",
     month: "月榜",
@@ -1365,7 +1192,6 @@ const I18N = {
     kicker: "个人音乐排行榜",
     topN: n => `前 ${n} 名`,
     countdown: "倒数播放",
-    demoBadge: "示例数据 · 导入",
     customBadge: n => `本地数据 · ${n} 首`,
     hRank: "名次", hMove: "升降", hSong: "歌曲", hLastWeek: "上周", hLastMonth: "上月",
     hPeak: "最高", hOnWeek: "在榜", hOnMonth: "在榜", hOn: "在榜", hPlays: "播放",
@@ -1392,27 +1218,30 @@ const I18N = {
     mvSavedYt: "已保存 YouTube 视频源。",
     mvSavedBili: "已保存哔哩哔哩视频源。",
     mvSavedMp4: "已保存 MP4 视频直链。",
-    mvCleared: "已清除该视频源。",
     emptyPeriod: "本期暂无上榜歌曲（单期需至少 2 次有效播放）。",
     footRule: min => `规则：已知时长曲目听满 2/3 计一次有效播放；无时长数据曲目 ≥ ${min} 秒计入。同次数比时长，再比上期名次。`,
-    stageTitle: (m, l) => `${m === "week" ? "周榜" : "月榜"}倒数节目 · ${l}`,
+    stageTitle: (n, l) => `${n}倒数节目${l ? ` · ${l}` : ""}`,
     cleanFeed: "纯净画面",
     close: "关闭",
     back: "上一首", pause: "暂停", resume: "继续", skip: "下一首", replay: "重播倒数",
     lblSrc: "视频源", srcAuto: "自动", srcYt: "YouTube", srcBili: "哔哩哔哩", srcApple: "Apple 试听",
-    applePlaying: "Apple Music 官方 30s 试听", appleLoading: "正在获取 Apple Music 试听源…", appleMiss: "未找到该曲的 Apple Music 试听源。",
-    lblLtStyle: "信息栏", ltGlass: "演播室半透", ltEditorial: "现代刊物", ltNeon: "深色演播", ltMinimal: "极简影院", ltCustom: "自定义模板",
-    ltDesignBtn: "设计模板", lblLtDur: "信息栏时长",
-    ltdTitle: "自定义信息栏模板设计",
-    ltdSub: "实时调整直角广播信息栏的配色、透明度、字体、显示字段与停留时长，立即生效并本地保存。",
-    ltdReplay: "预览进出场动画", ltdPresetLbl: "基于预设起步：",
-    ltdBgLbl: "背景色与透明度", ltdBlurLbl: "背景毛玻璃模糊", ltdBorderLbl: "边框线透明度",
-    ltdRankLbl: "排名块背景 / 文字色", ltdTextLbl: "歌名 / 歌手文字色", ltdAccentLbl: "左侧强调条颜色与宽度",
-    ltdFontLbl: "歌名字体", ltdFontSerif: "刊物衬线 (Newsreader)", ltdFontSans: "现代无衬线 (Sans)", ltdFontCond: "压缩标题 (Anton)",
-    ltdDensityLbl: "高度密度", ltdDenCompact: "紧凑 (Compact)", ltdDenStandard: "标准 (Standard)", ltdDenTall: "宽大 (Broadcast)",
-    ltdDurLbl: "信息栏停留时长（不超过单曲时长）",
-    ltdFieldsLbl: "右侧数据指标显示", ltdAuto23: "默认 2/3",
-    ltdReset: "恢复默认", ltdExport: "导出模板 JSON", ltdApply: "应用自定义模板",
+    appleLoading: "正在获取 Apple Music 试听源…", appleMiss: "未找到该曲的 Apple Music 试听源。",
+    lblLtStyle: "信息栏",
+    ltDesignBtn: "模板", lblLtDur: "信息栏时长",
+    ltdTitle: "信息栏模板",
+    ltdSub: "从任意一套开始改，存成自己的模板。也可以导入别人做的模板文件。",
+    ltdReplay: "预览进出场", ltdBase: "模板", ltdMine: "我的模板",
+    ltdImport: "导入模板", ltdExport: "导出模板", ltdDelete: "删除这套",
+    ltdSaveNew: "存为我的模板并使用", ltdSave: "保存并使用", ltdCopy: n => `${n} 副本`, ltdUntitled: "未命名模板",
+    ltdImported: n => `已导入“${n}”，保存后可用。`, ltdSkipped: n => `有 ${n} 项无法识别，已改用默认值。`,
+    ltdErr: { size: "文件太大，不像是模板。", json: "这个文件不是有效的 JSON。", format: "这不是信息栏模板文件。", version: "这个模板来自更新的版本，暂时打不开。" },
+    ltdDurLbl: "停留时长", ltdAuto23: "默认 2/3",
+    ltdL: { name: "名称", shape: "版式", layout: "版式", size: "高度与动效", bg: "背景色与不透明度", fade: "向右渐隐", blur: "背景模糊", border: "边框", shadow: "阴影",
+      accent: "强调条", rank: "名次底色、文字与不透明度", rankStyle: "名次大小", title: "歌名颜色与字体", titleBg: "歌名底色", artist: "歌手颜色",
+      stats: "数字、标签与分隔线", move: "上升、下降、新上榜、重返", fields: "显示哪些数据", latin: "歌名样式" },
+    ltdOpt: { bar: "横条", rule: "一线", block: "双层", compact: "紧凑", standard: "标准", tall: "宽大", rise: "上浮", wipe: "横向展开", fade: "淡入",
+      left: "左侧", top: "顶部", small: "小号", medium: "中号", large: "大号", none: "无前缀", hash: "加 #", serif: "衬线", sans: "无衬线", condensed: "压缩体",
+      italic: "英文斜体", uppercase: "英文大写", shadow: "文字阴影" },
     shareBtn: "分享", shTitle: "分享本期榜单", shSub: "生成高清刊物海报、复制纯文本或生成本期快照链接。",
     shThemeLbl: "海报风格", shLight: "刊物白底", shDark: "演播黑底",
     shDlPng: "下载高清海报 PNG", shCopyImg: "复制海报图片", shCopyTxt: "复制榜单纯文本", shCopyLink: "复制本期快照链接",
@@ -1433,17 +1262,35 @@ const I18N = {
     autoplayHint: "若浏览器拦截了自动播放，请点击画面中央播放键开始，或按「下一首」跳过。",
     mobileTapHint: "手机 Safari 若拦截了视频自动播放，轻点画面即可开播；或切「Apple 试听」可全自动连播。",
     tapAudioTitle: "点击开启声音", tapAudioSub: "iOS Safari 需要一次轻点来激活音频连播", tapAudioBtn: "开始播放声音",
-    recapTitle: (m, n) => `本${m === "week" ? "周" : "月"} Top ${n} 总览`,
+    recapTitle: (name, n) => `${name} Top ${n}`,
     recapNow: t => `冠军《${t}》持续播放中`,
-    recapFade: "冠军曲目渐变退场中…",
     sourceCover: "封面卡",
     pausedTitle: "节目已暂停",
     pausedSub: "点击下方按钮或按空格键继续播放",
     doneTitle: t => `本期冠军：《${t}》`,
     doneSub: "倒数节目与总览已播放完毕",
     viewRecap: "查看总览与来源",
-    impTitle: "导入本地听歌记录",
-    impSub: "全部解析与存储均在浏览器本地运行，不上传服务器。",
+    impTitle: "制作榜单",
+    impSub: "内容只存在这个浏览器里，不会上传。",
+    demoCta: "这是示例榜单。", demoCtaBtn: "填你自己的排名",
+    makeBadge: "示例 · 制作榜单", rankBadge: "我的榜单 · 编辑",
+    tabRank: "填排名", tabHist: "导入听歌记录",
+    rkName: "榜单名称", rkNamePh: "2026 年度十佳", rkPeriod: "期数或日期", rkPeriodPh: "可以不填",
+    rkUntitled: "我的榜单", rkPeriodNo: n => `第 ${n} 期`, rkNew: "加新的一期", rkDel: "删除这一期",
+    rkDelAsk: l => `删除“${l}”？删掉后找不回来。`,
+    rkPasteLbl: "粘贴排名（会替换下面的表格）",
+    rkPastePh: "每行一首，也可以从表格软件里直接复制几列：\n1. 晴天 - 周杰伦 https://youtu.be/…\n2. Hello - Adele (上期 5)",
+    rkOpen: "打开文件", rkSwap: "歌名和歌手对调", rkAdd: "加一首", rkExport: "存成文件", rkSave: "生成榜单",
+    rkCols: { title: "歌名", artist: "歌手", link: "视频链接", last: "上期", peak: "最高", weeks: "在榜", plays: "播放" },
+    rkLinkPh: "YouTube、B站或 .mp4", rkLastPh: "名次或新", rkUp: "上移", rkDown: "下移", rkRemove: "移除",
+    rkFound: n => `识别到 ${n} 首`, rkNone: "没认出歌曲，请检查格式。",
+    rkNote: { gap: "名次不连续，已按顺序重排", cut: "只保留前 100 首" }, rkNoArtist: n => `${n} 首没有歌手`,
+    rkErrEmpty: "先填至少一首歌。", rkErrTitle: n => `第 ${n} 行缺歌名。`, rkErrLink: n => `第 ${n} 行的视频链接认不出来。`,
+    rkErrLast: n => `第 ${n} 行的上期请填名次、“新”或“重返”。`, rkErrDup: (a, b) => `第 ${a} 行和第 ${b} 行是同一首歌。`,
+    rkFoot: "名次由你填写。有往期时，升降、最高和在榜期数会自动算出。",
+    unitIssue: "期",
+    coverLbl: "封面", coverAuto: "自动", coverYt: "视频截图", coverApple: "Apple Music", coverText: "文字封面", coverLink: "在 Apple Music 打开 ↗",
+    mvLocal: "选本机视频", mvLocalOk: "已选本机视频，刷新页面后需要重选。",
     impDropTitle: "拖拽文件到这里，或点击选择 .json / .csv（支持多选）",
     impDropSub: "自动识别 Spotify / Apple Music / Last.fm / 通用 CSV / 原生 JSON",
     dlCsv: "下载 CSV 模板", dlJson: "下载 JSON 模板",
@@ -1457,7 +1304,6 @@ const I18N = {
   },
   en: {
     docTitle: `${BRAND.name} · Personal Countdown`,
-    brandTitle: BRAND.name,
     brandSub: "Personal Music Charts & Broadcast Countdown",
     week: "Weekly",
     month: "Monthly",
@@ -1466,13 +1312,12 @@ const I18N = {
     kicker: "PERSONAL MUSIC COUNTDOWN",
     topN: n => `Top ${n}`,
     countdown: "Countdown",
-    demoBadge: "Demo data · Import",
     customBadge: n => `Local · ${n} tracks`,
     hRank: "Rank", hMove: "Move", hSong: "Track", hLastWeek: "LW", hLastMonth: "LM",
     hPeak: "Peak", hOnWeek: "WOC", hOnMonth: "MOC", hOn: "WOC", hPlays: "Plays",
     champLabel: "This Period's #1",
-    champWeeks: u => `${u === "wk" ? "Wks" : "Mos"} at #1`,
-    onWeeks: u => u === "wk" ? "WOC" : "MOC",
+    champWeeks: u => `${u === "wk" ? "Wks" : u === "mo" ? "Mos" : "Times"} at #1`,
+    onWeeks: u => u === "wk" ? "WOC" : u === "mo" ? "MOC" : "On chart",
     reEntry: "Re-entry",
     times: "×",
     rankTrend: "Chart Position History",
@@ -1493,27 +1338,30 @@ const I18N = {
     mvSavedYt: "YouTube source saved locally.",
     mvSavedBili: "Bilibili source saved locally.",
     mvSavedMp4: "Direct MP4 video source saved locally.",
-    mvCleared: "Video source removed.",
     emptyPeriod: "No tracks charted in this period (requires ≥ 2 valid plays).",
     footRule: min => `Rule: ≥ 2/3 duration counts as a play (or ≥ ${min}s when duration is unknown). Ties break by listening time, then previous rank.`,
-    stageTitle: (m, l) => `${m === "week" ? "Weekly" : "Monthly"} Countdown · ${l}`,
+    stageTitle: (n, l) => `${n} Countdown${l ? ` · ${l}` : ""}`,
     cleanFeed: "Clean Feed",
     close: "Close",
     back: "Prev", pause: "Pause", resume: "Resume", skip: "Next", replay: "Replay Show",
     lblSrc: "Source", srcAuto: "Auto", srcYt: "YouTube", srcBili: "Bilibili", srcApple: "Apple Preview",
-    applePlaying: "Apple Music 30s Preview", appleLoading: "Loading Apple Music preview…", appleMiss: "No Apple Music preview found for this track.",
-    lblLtStyle: "Lower Third", ltGlass: "Broadcast Frosted", ltEditorial: "Editorial Print", ltNeon: "Dark Studio", ltMinimal: "Minimal Cinema", ltCustom: "Custom Template",
-    ltDesignBtn: "Customize", lblLtDur: "LT Duration",
-    ltdTitle: "Custom Lower Third Designer",
-    ltdSub: "Live-edit sharp broadcast colors, opacity, typography, fields, and display duration.",
-    ltdReplay: "Preview Motion", ltdPresetLbl: "Start from preset:",
-    ltdBgLbl: "Background & Opacity", ltdBlurLbl: "Backdrop Blur", ltdBorderLbl: "Border Opacity",
-    ltdRankLbl: "Rank Block Bg / Text", ltdTextLbl: "Title / Artist Color", ltdAccentLbl: "Left Accent Bar",
-    ltdFontLbl: "Title Font", ltdFontSerif: "Editorial Serif (Newsreader)", ltdFontSans: "Modern Sans (Sans)", ltdFontCond: "Condensed Display (Anton)",
-    ltdDensityLbl: "Bar Height", ltdDenCompact: "Compact", ltdDenStandard: "Standard", ltdDenTall: "Broadcast Tall",
-    ltdDurLbl: "Lower Third Duration (≤ Clip)",
-    ltdFieldsLbl: "Visible Stat Columns", ltdAuto23: "Default 2/3",
-    ltdReset: "Reset Default", ltdExport: "Export JSON", ltdApply: "Apply Custom Template",
+    appleLoading: "Loading Apple Music preview…", appleMiss: "No Apple Music preview found for this track.",
+    lblLtStyle: "Lower Third",
+    ltDesignBtn: "Templates", lblLtDur: "LT Duration",
+    ltdTitle: "Lower-Third Templates",
+    ltdSub: "Start from any design, change it and keep it as your own, or import a template file.",
+    ltdReplay: "Preview motion", ltdBase: "Template", ltdMine: "My templates",
+    ltdImport: "Import", ltdExport: "Export", ltdDelete: "Delete this one",
+    ltdSaveNew: "Save as mine and use", ltdSave: "Save and use", ltdCopy: n => `${n} copy`, ltdUntitled: "Untitled template",
+    ltdImported: n => `Imported "${n}". Save it to use it.`, ltdSkipped: n => `${n} unrecognised ${n > 1 ? "values were" : "value was"} set to default.`,
+    ltdErr: { size: "This file is too large to be a template.", json: "This file is not valid JSON.", format: "This is not a lower-third template.", version: "This template needs a newer version of the app." },
+    ltdDurLbl: "On screen for", ltdAuto23: "Default 2/3",
+    ltdL: { name: "Name", shape: "Layout", layout: "Layout", size: "Height and motion", bg: "Background and opacity", fade: "Fade to the right", blur: "Background blur", border: "Border", shadow: "Shadow",
+      accent: "Accent bar", rank: "Rank background, text, opacity", rankStyle: "Rank size", title: "Title colour and font", titleBg: "Title band", artist: "Artist colour",
+      stats: "Figures, labels, dividers", move: "Up, down, new, re-entry", fields: "Figures to show", latin: "Title style" },
+    ltdOpt: { bar: "Bar", rule: "Rule", block: "Two tiers", compact: "Compact", standard: "Standard", tall: "Tall", rise: "Rise", wipe: "Wipe", fade: "Fade",
+      left: "Left", top: "Top", small: "Small", medium: "Medium", large: "Large", none: "No prefix", hash: "With #", serif: "Serif", sans: "Sans", condensed: "Condensed",
+      italic: "Italic (Latin)", uppercase: "Capitals", shadow: "Text shadow" },
     shareBtn: "Share", shTitle: "Share This Chart", shSub: "Export a high-res editorial poster PNG, copy text, or share a snapshot link.",
     shThemeLbl: "Poster Theme", shLight: "Editorial Light", shDark: "Studio Dark",
     shDlPng: "Download Poster PNG", shCopyImg: "Copy Poster Image", shCopyTxt: "Copy Plain Text", shCopyLink: "Copy Snapshot Link",
@@ -1534,17 +1382,35 @@ const I18N = {
     autoplayHint: "If autoplay was blocked, click the video once to start playback, or click Next.",
     mobileTapHint: "If mobile Safari pauses video autoplay, tap the player once — or switch to Apple Preview for hands-free autoplay.",
     tapAudioTitle: "Tap to Enable Sound", tapAudioSub: "iOS Safari requires one tap to unlock continuous audio playback", tapAudioBtn: "Enable Sound",
-    recapTitle: (m, n) => `${m === "week" ? "Weekly" : "Monthly"} Top ${n} Recap`,
+    recapTitle: (name, n) => `${name} Top ${n}`,
     recapNow: t => `#1 "${t}" Playing Continuously`,
-    recapFade: "Fading out #1 Champion…",
     sourceCover: "Cover Slate",
     pausedTitle: "Broadcast Paused",
     pausedSub: "Click Resume or press Space to continue",
     doneTitle: t => `#1 Champion: ${t}`,
     doneSub: "Countdown & Top 10 Recap complete",
     viewRecap: "Inspect Recap & Sources",
-    impTitle: "Import Local Listening History",
-    impSub: "100% local in your browser. Zero uploads, zero servers.",
+    impTitle: "Make a chart",
+    impSub: "Everything stays in this browser. Nothing is uploaded.",
+    demoCta: "This is a sample chart.", demoCtaBtn: "Enter your own ranking",
+    makeBadge: "Sample · Make a chart", rankBadge: "My chart · Edit",
+    tabRank: "Enter a ranking", tabHist: "Import listening history",
+    rkName: "Chart name", rkNamePh: "Best of 2026", rkPeriod: "Issue or date", rkPeriodPh: "Optional",
+    rkUntitled: "My Chart", rkPeriodNo: n => `Issue ${n}`, rkNew: "Add an issue", rkDel: "Delete this issue",
+    rkDelAsk: l => `Delete "${l}"? This cannot be undone.`,
+    rkPasteLbl: "Paste a ranking (replaces the table below)",
+    rkPastePh: "One song per line, or copy columns straight from a spreadsheet:\n1. Hello - Adele https://youtu.be/…\n2. Blinding Lights - The Weeknd (last week 5)",
+    rkOpen: "Open a file", rkSwap: "Swap title and artist", rkAdd: "Add a song", rkExport: "Save to a file", rkSave: "Make the chart",
+    rkCols: { title: "Title", artist: "Artist", link: "Video link", last: "Last", peak: "Peak", weeks: "On chart", plays: "Plays" },
+    rkLinkPh: "YouTube, Bilibili or .mp4", rkLastPh: "No. or new", rkUp: "Move up", rkDown: "Move down", rkRemove: "Remove",
+    rkFound: n => `${n} ${n > 1 ? "songs" : "song"} found`, rkNone: "No songs recognised. Check the format.",
+    rkNote: { gap: "ranks had gaps and were renumbered", cut: "only the first 100 were kept" }, rkNoArtist: n => `${n} without an artist`,
+    rkErrEmpty: "Enter at least one song first.", rkErrTitle: n => `Row ${n} has no title.`, rkErrLink: n => `The video link in row ${n} was not recognised.`,
+    rkErrLast: n => `Row ${n}: last position must be a number, "new" or "re".`, rkErrDup: (a, b) => `Rows ${a} and ${b} are the same song.`,
+    rkFoot: "You set the ranking. Movement, peak and issues on chart are worked out from your earlier issues.",
+    unitIssue: "issue",
+    coverLbl: "Cover", coverAuto: "Automatic", coverYt: "Video still", coverApple: "Apple Music", coverText: "Lettering", coverLink: "Open in Apple Music ↗",
+    mvLocal: "Use a video on this computer", mvLocalOk: "Local video selected. Choose it again after reloading the page.",
     impDropTitle: "Drop .json / .csv files here or click to browse (multi-file supported)",
     impDropSub: "Auto-detects Spotify, Apple Music, Last.fm, Generic CSV, and Loop Chart JSON",
     dlCsv: "CSV Template", dlJson: "JSON Template",
@@ -1620,21 +1486,6 @@ function makeDemoData(){
   return { songs, plays, meta: { source: "demo", format: "Demo", minPlaySec: 30 } };
 }
 
-const DEFAULT_CUSTOM_LT = {
-  bgColor: "#101012", bgAlpha: 84, blur: 16, borderAlpha: 14,
-  rankBg: "#c92a1d", rankText: "#ffffff", rankHash: false,
-  textColor: "#faf8f5", subColor: "#b4b0a8",
-  accentColor: "#c92a1d", accentW: 4,
-  font: "serif", density: "standard",
-  showMove: true, showPlays: true, showPeak: true, showOn: true
-};
-const LT_PRESETS = {
-  glass: { ...DEFAULT_CUSTOM_LT, bgColor: "#0f0f11", bgAlpha: 80, blur: 20, borderAlpha: 14, rankBg: "#c92a1d", rankText: "#ffffff", rankHash: false, textColor: "#faf8f5", subColor: "#b4b0a8", accentColor: "#c92a1d", accentW: 0 },
-  editorial: { ...DEFAULT_CUSTOM_LT, bgColor: "#faf8f5", bgAlpha: 98, blur: 0, borderAlpha: 10, rankBg: "#c92a1d", rankText: "#ffffff", rankHash: false, textColor: "#141311", subColor: "#57534e", accentColor: "#c92a1d", accentW: 0 },
-  neon: { ...DEFAULT_CUSTOM_LT, bgColor: "#131315", bgAlpha: 96, blur: 0, borderAlpha: 12, rankBg: "#1b1b1e", rankText: "#faf8f5", rankHash: true, textColor: "#faf8f5", subColor: "#9e9a92", accentColor: "#c92a1d", accentW: 4 },
-  minimal: { ...DEFAULT_CUSTOM_LT, bgColor: "#08080a", bgAlpha: 72, blur: 8, borderAlpha: 0, rankBg: "#08080a", rankText: "#ffffff", rankHash: false, textColor: "#ffffff", subColor: "#cfcbc3", accentColor: "#ffffff", accentW: 2 }
-};
-
 let SONGS = [], PLAYS = [], datasetMeta = { source: "demo", format: "Demo", minPlaySec: 30 };
 let saved = {
   lang: "zh",
@@ -1644,20 +1495,42 @@ let saved = {
   ltPos: "below",
   ltDurMode: "auto23",
   ltDurSec: 20,
-  customLt: { ...DEFAULT_CUSTOM_LT },
+  templates: [],   // [{ id, tpl }] the user's own lower-third designs
+  covers: {},      // song key → "yt" | "apple" | "text"; not set means automatic
   cleanFeed: false,
   cleanScale: 116
 };
 try{
   const raw = JSON.parse(localStorage.getItem("loopchart.v2") || localStorage.getItem("loopchart.v1") || "{}");
   saved = Object.assign(saved, raw);
-  saved.customLt = Object.assign({}, DEFAULT_CUSTOM_LT, raw.customLt || {});
+  if(raw.customLt && !raw.templates){   // the single custom design from before templates existed
+    const old = LowerThird.readTemplate(raw.customLt);
+    if(old.ok){
+      old.template.name = { zh: "自定义模板", en: "Custom template" };
+      saved.templates = [{ id: "my-custom", tpl: old.template }];
+    }
+  }
+  delete saved.customLt;
 }catch(e){}
+saved.templates = (Array.isArray(saved.templates) ? saved.templates : []).map(x => {
+  const r = LowerThird.readTemplate(x && x.tpl);
+  return r.ok && /^my-[a-z0-9-]{1,40}$/.test(x.id) ? { id: x.id, tpl: r.template } : null;
+}).filter(Boolean);
+if(saved.ltStyle === "custom") saved.ltStyle = "my-custom";
 const persist = () => { try{ localStorage.setItem("loopchart.v2", JSON.stringify(saved)); }catch(e){} };
 const T = () => I18N[saved.lang] || I18N.zh;
+const myTemplate = id => saved.templates.find(x => x.id === id);
+const templateById = id => (myTemplate(id) || {}).tpl || LowerThird.get(id) || LowerThird.get("editorial");
+const templateName = t => t.name[saved.lang === "en" ? "en" : "zh"] || T().ltdUntitled;
 
 const ui = { mode: "week", size: 10, idx: 0, sel: null };
 let charts = [];
+let ranking = null, rankCharts = [];   // the saved hand-made chart (see ranking.js) and its computed periods
+const isRank = () => sharedSnapshot ? !!sharedSnapshot.rank : datasetMeta.source === "ranking";
+const chartName = () => isRank()
+  ? (sharedSnapshot || datasetMeta).name || T().rkUntitled
+  : ui.mode === "week" ? T().week : T().month;
+const ALL_FIELDS = { move: true, last: true, plays: true, peak: true, on: true };
 
 /* ==================== 3. DYNAMIC PERIODS & O(N) CHART ENGINE ==================== */
 function fmtDate(ms, withYear){
@@ -1772,7 +1645,7 @@ function buildCharts(mode, size){
       Object.assign(e, { rank, last, move }, n);
     });
     prev = now;
-    return { ...p, rows, bucket: buckets[idx], valid: counts[idx].valid, skipped: counts[idx].skipped };
+    return { ...p, rows, fields: ALL_FIELDS, bucket: buckets[idx], valid: counts[idx].valid, skipped: counts[idx].skipped };
   });
 }
 
@@ -1790,6 +1663,8 @@ function parseVideoLink(text){
   const raw = String(text || "").trim();
   if(!raw) return null;
   // Raw BV / av ID
+  // A file next to index.html, such as ./videos/01.mp4
+  if(/^\.\/[^\\?#]+\.(mp4|webm|m4v|mov)$/i.test(raw)) return { kind: "mp4", mp4: raw, start: null };
   const bvDirect = raw.match(/^(BV[0-9A-Za-z]{10})$/);
   if(bvDirect) return { kind: "bili", bv: bvDirect[1], start: null, page: 1 };
   const avDirect = raw.match(/^av(\d+)$/i);
@@ -1840,6 +1715,30 @@ function sourcesOf(songId){
   const mp4 = stored.mp4 !== undefined ? stored.mp4 : (s.mp4 || "");
   const mp4Start = stored.mp4Start !== undefined ? stored.mp4Start : (s.mp4Start || 0);
   return { yt, ytStart, bv, bvStart, bvPage, mp4, mp4Start };
+}
+
+/* Videos picked from this computer: song key → { url, name }. They last until the page is reloaded. */
+const localVideos = new Map();
+function setLocalVideo(key, file){
+  if(localVideos.has(key)) URL.revokeObjectURL(localVideos.get(key).url);
+  localVideos.delete(key);
+  if(file) localVideos.set(key, { url: URL.createObjectURL(file), name: file.name });
+}
+/* The one link that stands for a song in the ranking table, and back again. */
+function linkOf(key){
+  const v = saved.links[key] || {};
+  const at = s => s ? "t=" + Math.floor(s) : "";
+  if(v.mp4) return v.mp4;
+  if(v.yt) return `https://youtu.be/${v.yt}${v.ytStart ? "?" + at(v.ytStart) : ""}`;
+  if(v.bv) return `https://www.bilibili.com/video/${v.bv}${v.bvStart || v.bvPage > 1 ? "?" + [v.bvPage > 1 ? "p=" + v.bvPage : "", at(v.bvStart)].filter(Boolean).join("&") : ""}`;
+  return "";
+}
+function setLink(key, text){
+  const p = parseVideoLink(text), v = { yt: "", ytStart: 0, bv: "", bvStart: 0, bvPage: 1, mp4: "", mp4Start: 0 };
+  if(p && p.kind === "yt"){ v.yt = p.yt; v.ytStart = p.start || 0; }
+  if(p && p.kind === "bili"){ v.bv = p.bv; v.bvStart = p.start || 0; v.bvPage = p.page || 1; }
+  if(p && p.kind === "mp4"){ v.mp4 = p.mp4; v.mp4Start = p.start || 0; }
+  saved.links[key] = v;
 }
 
 function saveSource(songId, patch){
@@ -1893,7 +1792,8 @@ const ytProbePromise = (() => {
 })();
 
 function pickSource(songId, pref){
-  const v = sourcesOf(songId);
+  const v = sourcesOf(songId), own = localVideos.get(SONGS[songId].key);
+  if(own) return { kind: "mp4", id: own.url, start: 0 };
   if(pref === "apple") return { kind: "apple", id: songId, start: 0 };
   if(pref === "bili") return v.bv ? { kind: "bili", id: v.bv, start: v.bvStart, page: v.bvPage } : { kind: "apple", id: songId, start: 0 };
   if(pref === "yt") return v.yt ? { kind: "yt", id: v.yt, start: v.ytStart } : null;
@@ -1925,10 +1825,15 @@ const ARTIST_ALIASES = {
   "郭静": ["郭静", "郭靜", "claire kuo"]
 };
 
+/* Traditional → simplified for characters common in song titles and names, so the Hong Kong
+   and Taiwan stores can be compared with simplified titles. Pairs: traditional, simplified. */
+const T2S = new Map(("愛爱對对這这個个來来時时們们說说會会過过還还後后裡里裏里沒没為为麼么開开關关夢梦聽听風风飛飞頭头見见長长東东車车門门間间問问紅红綠绿藍蓝黃黄銀银錢钱歲岁傷伤淚泪淺浅滾滚滅灭熱热燈灯煙烟戀恋憶忆懷怀應应億亿樂乐歡欢殘残歸归難难雲云電电靈灵靜静韻韵響响頁页順顺須须願愿顏颜類类飄飘馬马驚惊騙骗鬥斗魚鱼鳥鸟麗丽點点齊齐龍龙與与萬万葉叶蕭萧蘭兰藝艺薩萨處处號号蟲虫術术衛卫補补裝装覺觉親亲觀观計计訊讯記记許许詩诗話话語语誰谁請请讓让變变豐丰貓猫貞贞負负責责買买賣卖費费賴赖贏赢趙赵跡迹轉转輕轻輪轮辭辞農农邊边鄧邓鄭郑醜丑鐘钟鎖锁鏡镜鐵铁閃闪閉闭陣阵陳陈陰阴陽阳隊队際际隨随險险雙双雜杂離离雖虽霧雾韓韩項项預预領领題题館馆駕驾髮发發发鬧闹鹽盐黨党倫伦偉伟傑杰傳传價价儀仪優优兒儿內内兩两凍冻劃划劉刘劍剑動动勞劳勝胜區区協协卻却厲厉參参叢丛吳吴員员嗎吗嘆叹歎叹園园圓圆國国圖图團团塵尘場场墜坠壞坏壯壮夠够奪夺奮奋婦妇媽妈嬌娇學学孫孙寧宁實实寫写寬宽寶宝將将專专尋寻導导層层島岛幾几廣广廳厅張张強强彈弹彎弯彥彦從从復复複复徹彻悶闷惡恶惱恼慾欲態态慶庆憐怜憂忧懶懒戰战戲戏掛挂採采揚扬換换損损搖摇擁拥擇择擊击擔担據据擾扰攔拦敵敌數数斷断於于晉晋晝昼暈晕暫暂曉晓曖暧書书條条楊杨極极榮荣構构槍枪樣样樓楼標标樹树橋桥機机櫻樱權权歐欧歷历殺杀氣气決决況况淨净涼凉測测湧涌溫温滿满漸渐潔洁澀涩濃浓濕湿濟济灣湾災灾無无煉炼煩烦燒烧爭争爺爷牆墙獨独獻献獸兽現现瑪玛環环產产畢毕畫画當当療疗癡痴盡尽監监盤盘眾众禮礼禍祸種种稱称穩稳窮穷窩窝競竞筆笔節节簡简簽签籃篮糾纠紀纪約约純纯紙纸級级紛纷終终組组結结絕绝給给統统絲丝經经綁绑網网緊紧線线緣缘編编緩缓練练縫缝縱纵總总織织繞绕繩绳繼继續续纏缠罰罚羅罗義义習习聖圣聯联聲声聰聪職职膽胆臉脸臨临舊旧艦舰艷艳豔艳莊庄華华蓋盖蔣蒋蓮莲蘇苏虛虚虧亏蝸蜗蠟蜡視视規规設设訪访試试該该詳详誤误課课調调談谈論论諾诺謎谜謝谢證证識识譚谭譜谱護护讀读讚赞貝贝財财貪贪貴贵賀贺質质賭赌贈赠軌轨軍军軟软較较載载輝辉輩辈輸输辦办進进遊游運运達达違违遙遥遠远適适遲迟遺遗選选鄉乡醫医釋释針针鈴铃銘铭錄录錯错鍵键鏈链鑽钻閱阅闊阔陸陆階阶隱隐隻只雞鸡韋韦頂顶頑顽頓顿頻频顆颗額额顧顾顯显飯饭飲饮養养餓饿餘余駐驻騎骑騷骚驗验鬆松鬱郁鮮鲜鳳凤鳴鸣鴿鸽麥麦龜龟妳你憑凭臺台啟启週周麵面鬍胡繫系製制昇升乾干瀟潇鄺邝鍾钟鄒邹萊莱詠咏聞闻囂嚣滄沧燦灿爛烂瘋疯癮瘾碼码禪禅籠笼紐纽紋纹細细綺绮維维緒绪罵骂腳脚蒼苍薔蔷蝦虾裊袅詞词誠诚謊谎賓宾贖赎趕赶躍跃鄰邻釀酿釣钓鋼钢鎮镇闖闯隕陨顫颤餅饼驕骄鯨鲸鷗鸥鷹鹰戶户拋抛靚靓黴霉鶴鹤鵬鹏濱滨爾尔歿殁蟬蝉螢萤").match(/../gu).map(p => [...p]));
+const simplify = s => s.replace(/[\u3400-\u9fff]/g, c => T2S.get(c) || c);
+
 let jsonpSeq = 0;
 function itunesJsonp(url, timeoutMs = 4000){
   return new Promise(resolve => {
-    const cb = "__mybb_it_" + (++jsonpSeq);
+    const cb = "__myboard_it_" + (++jsonpSeq);
     const scr = document.createElement("script");
     let done = false;
     const finish = data => {
@@ -1993,15 +1898,47 @@ function pickAppleMatch(list, song, cleanTitle){
   return best;
 }
 
+/* Every Apple search goes through one queue. Apple allows about 20 calls a minute and answers 403
+   beyond that, so calls are spaced out, playback goes first, and two failures in a row mean a
+   ten-minute rest. Resolves to a list of results, or null when the call was not answered. */
+const apple = { queue: [], busy: false, tokens: 5, at: Date.now(), timer: 0, fails: 0, restUntil: 0 };
+const APPLE_EVERY = 3200;
+function appleSearch(q, country, urgent){
+  return new Promise(done => {
+    apple.queue[urgent ? "unshift" : "push"]({ q, country, urgent, done });
+    pumpApple();
+  });
+}
+async function pumpApple(){
+  clearTimeout(apple.timer);
+  if(apple.busy || !apple.queue.length) return;
+  const now = Date.now();
+  if(now < apple.restUntil){ apple.queue.splice(0).forEach(j => j.done(null)); return; }
+  apple.tokens = Math.min(5, apple.tokens + (now - apple.at) / APPLE_EVERY);
+  apple.at = now;
+  const need = apple.queue[0].urgent ? 1 : 2;   // covers leave one call in hand for playback
+  if(apple.tokens < need){ apple.timer = setTimeout(pumpApple, (need - apple.tokens) * APPLE_EVERY + 20); return; }
+  apple.tokens--;
+  apple.busy = true;
+  const job = apple.queue.shift(), data = await queryItunes(job.q, job.country).catch(() => null);
+  apple.busy = false;
+  const list = data && Array.isArray(data.results) ? data.results : null;
+  apple.fails = list ? 0 : apple.fails + 1;
+  if(apple.fails >= 2){ apple.fails = 0; apple.restUntil = Date.now() + 6e5; }
+  job.done(list);
+  pumpApple();
+}
+
 async function queryItunes(q, country){
-  // Use same-origin Vercel Edge proxy when hosted on HTTPS (zero iOS Safari CORS/JSONP issues), fallback to JSONP locally
-  if(/^https:$/.test(location.protocol) && !/localhost|127\.0\.0\.1/.test(location.hostname)){
+  // api/apple.js exists only where serverless functions run (Vercel). Static hosts such as GitHub Pages
+  // and local files ask Apple directly through JSONP, which needs no proxy.
+  if(/^https:$/.test(location.protocol) && !/localhost|127\.0\.0\.1|\.github\.io$/.test(location.hostname)){
     try{
-      const r = await fetch(`/api/apple?term=${encodeURIComponent(q)}&country=${country}&limit=10`);
+      const r = await fetch(`api/apple?term=${encodeURIComponent(q)}&country=${country}`);
       if(r.ok) return await r.json();
     }catch(e){}
   }
-  return await itunesJsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=${country}&media=music&entity=song&limit=10`);
+  return await itunesJsonp(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&country=${country}&media=music&entity=song&limit=25`);
 }
 
 const appleCache = new Map();
@@ -2023,8 +1960,10 @@ async function fetchApplePreview(song){
 
     for(const country of countries){
       for(const q of queries){
-        const data = await queryItunes(q, country);
-        const list = ((data && data.results) || []).filter(r => r.previewUrl);
+        const found = await appleSearch(q, country, true);
+        if(!found) return null;   // not answered: try again next time instead of remembering a miss
+        rememberCover(song, found);
+        const list = found.filter(r => r.previewUrl);
         if(!list.length) continue;
         // Require artist match so same-title covers (e.g. Zhang Wei Jia's "纸飞机") never hijack the original artist
         const hit = pickAppleMatch(list, song, cleanTitle);
@@ -2046,26 +1985,87 @@ async function fetchApplePreview(song){
   try{ return await task; } finally { appleInflight.delete(song.key); }
 }
 
+/* ---------- Covers: video still → Apple Music album art → lettering ----------
+   Album art is only used when both title and artist match. The address (not the picture) is kept
+   in this browser for 60 days; "nothing found" is kept for 7 days. */
+const COVER_KEY = "myboard.covers.v1";
+let coverCache = {};
+try{ coverCache = JSON.parse(localStorage.getItem(COVER_KEY)) || {}; }catch(e){}
+const badStills = new Set(), badArt = new Set(), askedCovers = new Set();
+
+const bareTitle = s => {
+  const flat = simplify(normText(s));
+  const cut = flat.replace(/\s*[(\[（【][^)\]）】]*[)\]）】]/g, "").replace(/\s+-\s+(single|ep|live|remaster|\d{4}).*$/, "").replace(/\s+(feat|ft)\.?\s.*$/, "");
+  return (cut || flat).replace(/[^\p{L}\p{N}]+/gu, "") || flat;
+};
+const artistNames = s => {
+  const flat = simplify(normText(s)), bare = x => x.replace(/[^\p{L}\p{N}]+/gu, "");
+  const parts = flat.split(/\s*(?:[,、&\/;+×]|\s(?:and|feat\.?|ft\.?|with|x|和)\s)\s*/).map(x => x.replace(/^(?:feat|ft)\.?\s+/, ""));
+  return new Set([flat, ...parts].map(bare).filter(Boolean));
+};
+const ALIAS_SETS = Object.values(ARTIST_ALIASES).map(list => new Set(list.flatMap(a => [...artistNames(a)])));
+function sameArtist(a, b){
+  const x = artistNames(a), y = artistNames(b);
+  if([...x].some(n => y.has(n))) return true;
+  return ALIAS_SETS.some(set => [...x].some(n => set.has(n)) && [...y].some(n => set.has(n)));
+}
+function artUrl(raw, size){
+  try{
+    const u = new URL(raw);
+    return u.protocol === "https:" && /(^|\.)mzstatic\.com$/.test(u.hostname) ? u.href.replace(/\/\d+x\d+bb\./, `/${size}x${size}bb.`) : "";
+  }catch(e){ return ""; }
+}
+function pickCover(list, song){
+  const want = bareTitle(song.title), odd = /\b(live|remix|karaoke|instrumental|cover|tribute)\b|现场|演唱会|伴奏|翻唱/i;
+  let best = null, top = -1;
+  for(const r of list){
+    if(!r || !artUrl(r.artworkUrl100, 600) || bareTitle(r.trackName) !== want || !sameArtist(r.artistName, song.artist)) continue;
+    const names = simplify(`${r.trackName} ${r.collectionName || ""}`);
+    const score = (odd.test(names) === odd.test(simplify(song.title)) ? 2 : 0) + (/various artists|群星/i.test(simplify(r.collectionArtistName || "")) ? 0 : 1);
+    if(score > top){ top = score; best = r; }
+  }
+  return best;
+}
+function rememberCover(song, list){
+  const hit = pickCover(list, song);
+  if(!hit) return false;
+  let page = "";
+  try{ const u = new URL(hit.trackViewUrl); if(u.protocol === "https:" && /(^|\.)apple\.com$/.test(u.hostname)) page = u.href; }catch(e){}
+  storeCover(song.key, { a: artUrl(hit.artworkUrl100, 600), u: page });
+  return true;
+}
+function storeCover(key, entry){
+  coverCache[key] = { ...entry, t: Date.now() };
+  const keys = Object.keys(coverCache);
+  if(keys.length > 800) keys.sort((a, b) => coverCache[a].t - coverCache[b].t).slice(0, keys.length - 800).forEach(k => delete coverCache[k]);
+  try{ localStorage.setItem(COVER_KEY, JSON.stringify(coverCache)); }catch(e){}
+  refreshCovers(key);
+}
+function cachedCover(key){
+  const c = Object.prototype.hasOwnProperty.call(coverCache, key) ? coverCache[key] : null;
+  if(!c || !(Date.now() - c.t < (c.a ? 60 : 7) * DAY)) return null;
+  return c.a && !artUrl(c.a, 600) ? null : c;
+}
+async function findCover(id){
+  const s = SONGS[id];
+  if(!s || !s.artist || askedCovers.has(s.key) || cachedCover(s.key)) return;
+  askedCovers.add(s.key);
+  const cjk = isCJK(s.title) || isCJK(s.artist);
+  const title = s.title.replace(/\s*[(\[（【].*?[)\]）】]/g, "").trim() || s.title, artist = s.artist.split(/[,、&]/)[0].trim();
+  for(const country of cjk ? ["cn", "hk"] : ["us", "hk"]){
+    const list = await appleSearch(`${title} ${artist}`, country, false);
+    if(!list){ askedCovers.delete(s.key); return; }
+    if(rememberCover(s, list)) return;
+  }
+  storeCover(s.key, {});
+}
+
 function biliEmbedUrl(bv, start, page){
   const idParam = /^av(\d+)$/i.test(bv) ? `aid=${bv.slice(2)}` : `bvid=${encodeURIComponent(bv)}`;
   return `https://player.bilibili.com/player.html?${idParam}&p=${page || 1}&t=${Math.floor(start || 0)}&autoplay=1&danmaku=0&high_quality=1&as_wide=1`;
 }
 
-/* ==================== 5. KINETIC NUMBER & MOVEMENT ROLL ANIMATORS ==================== */
-function animateCounter(el, target, duration = 520){
-  if(!el || isNaN(target)) return;
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent = target; return; }
-  const start = performance.now();
-  const from = 0;
-  function step(now){
-    const p = Math.min(1, (now - start) / duration);
-    const eased = 1 - Math.pow(1 - p, 3);
-    el.textContent = Math.round(from + (target - from) * eased);
-    if(p < 1) requestAnimationFrame(step);
-  }
-  requestAnimationFrame(step);
-}
-
+/* ==================== 5. ICONS & MOVEMENT LABELS ==================== */
 const ICO_PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3.2" height="11"/><rect x="9.3" y="2.5" width="3.2" height="11"/></svg>';
 const ICO_PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 2.4L13.6 8l-9.4 5.6z"/></svg>';
 const ICO_REPLAY = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.4-3.4L2.8 6.4"/><path d="M2.8 2.8v3.6h3.6"/></svg>';
@@ -2083,81 +2083,12 @@ function setPauseBtn(state){
 const MV_UP_SVG = '<svg class="mv-ico" viewBox="0 0 12 9" aria-hidden="true"><path d="M6 0.8L11.6 7.4L9.9 8.8L6 4.2L2.1 8.8L0.4 7.4Z"/></svg>';
 const MV_DN_SVG = '<svg class="mv-ico" viewBox="0 0 12 9" aria-hidden="true"><path d="M6 8.2L0.4 1.6L2.1 0.2L6 4.8L9.9 0.2L11.6 1.6Z"/></svg>';
 const moveHtml = e => {
+  if(!e.move) return "";
   if(e.move === "up") return `${MV_UP_SVG}<span>${e.last - e.rank}</span>`;
   if(e.move === "down") return `${MV_DN_SVG}<span>${e.rank - e.last}</span>`;
   if(e.move === "same") return "—";
   return e.move.toUpperCase();
 };
-
-function animateMoveRoll(el, move, delta){
-  if(!el) return;
-  const ico = move === "up" ? MV_UP_SVG : move === "down" ? MV_DN_SVG : "";
-  const label = move === "up" || move === "down" ? `${ico}${delta}` : move === "same" ? "—" : move.toUpperCase();
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ el.innerHTML = label; return; }
-  if(move !== "up" && move !== "down"){
-    el.innerHTML = `<span class="mv-reel-clip"><span class="mv-reel-stack"><i>&nbsp;</i><i>${esc(label)}</i></span></span>`;
-    const stack = el.querySelector(".mv-reel-stack");
-    stack.style.transform = "translateY(0)";
-    requestAnimationFrame(() => {
-      stack.style.transition = "transform 420ms cubic-bezier(.16,1,.3,1)";
-      stack.style.transform = "translateY(-50%)";
-    });
-    return;
-  }
-  const steps = [];
-  const count = Math.min(Math.max(2, delta), 12);
-  for(let k = 0; k <= count; k++){
-    const val = k === count ? delta : Math.max(0, Math.round(delta * (k / count)));
-    steps.push(`${ico}${val}`);
-  }
-  const items = move === "up" ? steps : [...steps].reverse();
-  const n = items.length;
-  el.innerHTML = `<span class="mv-reel-clip"><span class="mv-reel-stack">${items.map(s => `<i>${s}</i>`).join("")}</span></span>`;
-  const stack = el.querySelector(".mv-reel-stack");
-  const startPct = move === "up" ? 0 : -((n - 1) / n * 100);
-  const endPct = move === "up" ? -((n - 1) / n * 100) : 0;
-  stack.style.transform = `translateY(${startPct}%)`;
-  void stack.offsetWidth;
-  requestAnimationFrame(() => {
-    stack.style.transition = "transform 680ms cubic-bezier(.16,1,.3,1)";
-    stack.style.transform = `translateY(${endPct}%)`;
-  });
-}
-
-function hexToRgba(hex, alphaPct){
-  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || "#101012");
-  const a = clamp((+alphaPct || 0) / 100, 0, 1);
-  if(!m) return `rgba(16,16,18,${a})`;
-  return `rgba(${parseInt(m[1],16)},${parseInt(m[2],16)},${parseInt(m[3],16)},${a})`;
-}
-
-function applyCustomLtTo(el, cfg){
-  if(!el || !cfg) return;
-  const isLightBg = (() => {
-    const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(cfg.bgColor || "#101012");
-    if(!m) return false;
-    return (0.299 * parseInt(m[1],16) + 0.587 * parseInt(m[2],16) + 0.114 * parseInt(m[3],16)) > 165;
-  })();
-  const borderRgb = isLightBg ? "20,19,17" : "255,255,255";
-  const fontVal = cfg.font === "sans" ? "var(--sans)" : cfg.font === "cond" ? "var(--cond)" : "var(--serif)";
-  const padY = cfg.density === "compact" ? "7px" : cfg.density === "tall" ? "18px" : "12px";
-  el.style.setProperty("--clt-bg", hexToRgba(cfg.bgColor, cfg.bgAlpha));
-  el.style.setProperty("--clt-blur", `${+cfg.blur || 0}px`);
-  el.style.setProperty("--clt-border", `rgba(${borderRgb},${clamp((+cfg.borderAlpha || 0) / 100, 0, 1)})`);
-  el.style.setProperty("--clt-rank-bg", cfg.rankBg);
-  el.style.setProperty("--clt-rank-text", cfg.rankText);
-  el.style.setProperty("--clt-hash-disp", cfg.rankHash ? "inline" : "none");
-  el.style.setProperty("--clt-text", cfg.textColor);
-  el.style.setProperty("--clt-sub", cfg.subColor);
-  el.style.setProperty("--clt-accent", cfg.accentColor);
-  el.style.setProperty("--clt-accent-w", `${+cfg.accentW || 0}px`);
-  el.style.setProperty("--clt-font", fontVal);
-  el.style.setProperty("--clt-pad-y", padY);
-  el.classList.toggle("hide-move", !cfg.showMove);
-  el.classList.toggle("hide-plays", !cfg.showPlays);
-  el.classList.toggle("hide-peak", !cfg.showPeak);
-  el.classList.toggle("hide-on", !cfg.showOn);
-}
 
 function getLtDurationSec(secs){
   const maxS = Math.max(2, +secs || 15);
@@ -2185,21 +2116,56 @@ const SLEEVES = [
   ["#059669","#ecfdf5"],["#7c3aed","#f5f3ff"],["#0f766e","#f0fdfa"],["#9a3412","#fff7ed"]
 ];
 const canLoadImages = !/claude/i.test(location.hostname);
-function cover(id, big){
-  const s = SONGS[id], v = sourcesOf(id), [bg, fg] = SLEEVES[id % SLEEVES.length];
-  const glyph = Array.from(s.title)[0] || "♪";
-  const img = v.yt && canLoadImages && ytReachable !== false
-    ? `<img alt="" loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(v.yt)}/${big ? "maxresdefault" : "mqdefault"}.jpg" data-alt="https://i.ytimg.com/vi/${encodeURIComponent(v.yt)}/mqdefault.jpg" onload="if(this.naturalWidth<200)this.src=this.dataset.alt" onerror="this.src===this.dataset.alt?this.remove():this.src=this.dataset.alt">`
-    : "";
-  return `<span class="art" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="${bg}"/><text x="50" y="${isCJK(s.title) ? 69 : 74}" text-anchor="middle" fill="${fg}" font-size="${isCJK(s.title) ? 54 : 68}" style="font-family:var(--serif);font-weight:600">${esc(glyph)}</text></svg>${img}</span>`;
+/* What a song shows right now; ask = worth looking for album art. */
+function coverChoice(id){
+  const s = SONGS[id], pick = saved.covers[s.key] || "auto", yt = sourcesOf(id).yt, art = cachedCover(s.key);
+  if(pick === "text" || !canLoadImages) return { kind: "text" };
+  const still = yt && ytReachable !== false && !badStills.has(yt) ? { kind: "yt", yt } : null;
+  const album = art && art.a && !badArt.has(s.key) ? { kind: "apple", url: art.a, page: art.u } : null;
+  const first = pick === "apple" ? album || still : still || album;
+  return { ...(first || { kind: "text" }), ask: !art && (pick === "apple" || !still) };
 }
-const unit = () => ui.mode === "week" ? T().unitWeek : T().unitMonth;
-const moveText = e => e.move === "up" ? `↑${e.last - e.rank}` : e.move === "down" ? `↓${e.rank - e.last}` : e.move === "same" ? "—" : e.move.toUpperCase();
+function cover(id, big){
+  const s = SONGS[id], [bg, fg] = SLEEVES[id % SLEEVES.length], c = coverChoice(id);
+  const glyph = Array.from(s.title)[0] || "♪", still = q => `https://i.ytimg.com/vi/${encodeURIComponent(c.yt)}/${q}.jpg`;
+  const img = c.kind === "yt" ? `<img alt="" loading="lazy" data-kind="yt" src="${still(big ? "maxresdefault" : "mqdefault")}" data-alt="${still("mqdefault")}">`
+    : c.kind === "apple" ? `<img alt="" loading="lazy" data-kind="apple" src="${esc(artUrl(c.url, big ? 600 : 200))}">` : "";
+  return `<span class="art" data-cover="${id}"${big ? " data-big" : ""}${c.ask ? " data-ask" : ""} aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="${bg}"/><text x="50" y="${isCJK(s.title) ? 69 : 74}" text-anchor="middle" fill="${fg}" font-size="${isCJK(s.title) ? 54 : 68}" style="font-family:var(--serif);font-weight:600">${esc(glyph)}</text></svg>${img}</span>`;
+}
+function refreshCovers(key){
+  document.querySelectorAll(".art[data-cover]").forEach(el => {
+    const id = +el.dataset.cover;
+    if(SONGS[id] && SONGS[id].key === key) el.outerHTML = cover(id, "big" in el.dataset);
+  });
+  watchCovers();
+}
+/* Album art is looked up only for covers that scroll into view. */
+const coverWatch = new IntersectionObserver(list => list.forEach(x => {
+  if(!x.isIntersecting) return;
+  coverWatch.unobserve(x.target);
+  findCover(+x.target.dataset.cover);
+}), { rootMargin: "120px" });
+const watchCovers = () => {
+  coverWatch.disconnect();
+  document.querySelectorAll(".art[data-ask]").forEach(el => coverWatch.observe(el));
+};
+function stillFailed(img){
+  const key = (SONGS[+img.closest(".art").dataset.cover] || {}).key;
+  if(img.dataset.alt && img.src !== img.dataset.alt){ img.src = img.dataset.alt; return; }
+  if(img.dataset.kind === "yt") badStills.add(img.src.split("/")[4]); else badArt.add(key);
+  refreshCovers(key);
+}
+document.addEventListener("error", e => { if(e.target.matches && e.target.matches(".art[data-cover] img")) stillFailed(e.target); }, true);
+// YouTube answers a missing still with a 120px grey placeholder instead of an error
+document.addEventListener("load", e => { if(e.target.matches && e.target.matches('.art[data-cover] img[data-kind="yt"]') && e.target.naturalWidth < 200) stillFailed(e.target); }, true);
+const unit = () => isRank() ? T().unitIssue : ui.mode === "week" ? T().unitWeek : T().unitMonth;
 
 function applyStaticI18n(){
   const t = T();
   document.documentElement.lang = saved.lang === "en" ? "en" : "zh-CN";
   document.title = t.docTitle;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t[el.dataset.i18n]; });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t[el.dataset.i18nPh]; });
   const bt = $("brand-title");
   bt.classList.add("is-en");
   bt.innerHTML = `<span class="logo-my">${BRAND.head}</span><span class="logo-bb">${BRAND.tail}</span>`;
@@ -2219,7 +2185,7 @@ function applyStaticI18n(){
   $("sh-cimg-lbl").textContent = t.shCopyImg;
   $("sh-ctxt-lbl").textContent = t.shCopyTxt;
   $("sh-clink-lbl").textContent = t.shCopyLink;
-  if(sharedSnapshot) $("share-banner-txt").textContent = t.shBanner(sharedSnapshot.label);
+  if(sharedSnapshot) $("share-banner-txt").textContent = t.shBanner(sharedSnapshot.label || sharedSnapshot.name);
   $("size").options[0].textContent = t.topN(10);
   $("size").options[1].textContent = t.topN(20);
   $("h-rank").textContent = t.hRank;
@@ -2239,58 +2205,15 @@ function applyStaticI18n(){
   $("src-pref").options[2].textContent = t.srcBili;
   $("src-pref").options[3].textContent = t.srcApple;
   $("lbl-lt-style").textContent = t.lblLtStyle;
-  $("lt-style").options[0].textContent = t.ltGlass;
-  $("lt-style").options[1].textContent = t.ltEditorial;
-  $("lt-style").options[2].textContent = t.ltNeon;
-  $("lt-style").options[3].textContent = t.ltMinimal;
-  $("lt-style").options[4].textContent = t.ltCustom;
+  fillTemplates($("lt-style"), saved.ltStyle);
   $("open-lt-designer").textContent = t.ltDesignBtn;
   $("lbl-lt-dur").textContent = t.lblLtDur;
-  $("ltd-title").textContent = t.ltdTitle;
-  $("ltd-sub").textContent = t.ltdSub;
-  $("ltd-replay-anim").textContent = t.ltdReplay;
-  $("ltd-preset-lbl").textContent = t.ltdPresetLbl;
-  $("ltd-bg-lbl").textContent = t.ltdBgLbl;
-  $("ltd-blur-lbl").textContent = t.ltdBlurLbl;
-  $("ltd-border-lbl").textContent = t.ltdBorderLbl;
-  $("ltd-rank-lbl").textContent = t.ltdRankLbl;
-  $("ltd-text-lbl").textContent = t.ltdTextLbl;
-  $("ltd-accent-lbl").textContent = t.ltdAccentLbl;
-  $("ltd-font-lbl").textContent = t.ltdFontLbl;
-  $("ltd-font").options[0].textContent = t.ltdFontSerif;
-  $("ltd-font").options[1].textContent = t.ltdFontSans;
-  $("ltd-font").options[2].textContent = t.ltdFontCond;
-  $("ltd-density-lbl").textContent = t.ltdDensityLbl;
-  $("ltd-density").options[0].textContent = t.ltdDenCompact;
-  $("ltd-density").options[1].textContent = t.ltdDenStandard;
-  $("ltd-density").options[2].textContent = t.ltdDenTall;
-  $("ltd-dur-lbl").textContent = t.ltdDurLbl;
-  $("ltd-fields-lbl").textContent = t.ltdFieldsLbl;
-  $("ltd-dur-auto").textContent = t.ltdAuto23;
   $("lt-dur-auto").title = t.ltdAuto23;
-  $("ltd-reset").textContent = t.ltdReset;
-  $("ltd-export").textContent = t.ltdExport;
-  $("ltd-cancel").textContent = t.cancel;
-  $("ltd-apply").textContent = t.ltdApply;
-  const presetMap = { glass: t.ltGlass, editorial: t.ltEditorial, neon: t.ltNeon, minimal: t.ltMinimal };
-  $("lt-designer-modal").querySelectorAll("[data-lt-preset]").forEach(btn => {
-    btn.textContent = presetMap[btn.dataset.ltPreset] || btn.textContent;
-  });
-  $("ltd-st-move").textContent = t.hMove;
-  $("ltd-st-plays").textContent = t.hPlays;
-  $("ltd-st-peak").textContent = t.hPeak;
-  $("ltd-st-on").textContent = t.hOn;
-  $("ltd-ck-move").textContent = t.hMove;
-  $("ltd-ck-plays").textContent = t.hPlays;
-  $("ltd-ck-peak").textContent = t.hPeak;
-  $("ltd-ck-on").textContent = t.hOn;
   $("lbl-lt-pos").textContent = t.lblLtPos;
   $("lt-pos").options[0].textContent = t.posOverlay;
   $("lt-pos").options[1].textContent = t.posBelow;
   $("lbl-secs").textContent = t.lblSecs;
-  $("t-move-l").textContent = t.hMove;
-  $("t-plays-l").textContent = t.hPlays;
-  $("t-peak-l").textContent = t.hPeak;
+  bar.setLabels(barLabels());
   // Import modal
   $("imp-title").textContent = t.impTitle;
   $("imp-sub").textContent = t.impSub;
@@ -2310,10 +2233,29 @@ function applyStaticI18n(){
   $("confirm-import").textContent = t.confirmImport;
 
   const dsBtn = $("open-import");
-  dsBtn.classList.toggle("demo", datasetMeta.source === "demo");
-  $("ds-label").textContent = datasetMeta.source === "demo" ? t.demoBadge : t.customBadge(SONGS.length);
-  $("foot-note").textContent = t.footRule(datasetMeta.minPlaySec ?? 30);
+  const demo = !sharedSnapshot && datasetMeta.source === "demo";
+  dsBtn.classList.toggle("demo", demo);
+  const [state, action] = (isRank() && !sharedSnapshot ? t.rankBadge : datasetMeta.source === "custom" ? t.customBadge(SONGS.length) : t.makeBadge).split(" · ");
+  $("ds-label").replaceChildren(Object.assign(document.createElement("span"), { className: "ds-state", textContent: state + " · " }), action);
+  $("demo-cta").hidden = !demo || !!linkedView;
+  $("foot-note").textContent = isRank() ? t.rkFoot : t.footRule(datasetMeta.minPlaySec ?? 30);
 }
+
+/* Hand-made charts may lack movement, peak or plays: those columns are left out instead of shown empty. */
+function syncColumns(f){
+  $("size").hidden = isRank() && fullLength() <= 10;
+  $("size").options[1].hidden = isRank() && fullLength() <= 20;
+  $("size").options[2].hidden = !isRank();
+  $("size").options[2].textContent = T().topN(fullLength());
+  $("size").value = String(ui.size);
+  const w = (on, px) => on ? px + "px" : "";
+  document.querySelector("main").style.setProperty("--chart-cols",
+    ["52px", w(f.move, 42), "76px minmax(0,1fr)", w(f.last, 52), w(f.peak, 52), w(f.on, 52), w(f.plays, 52), "18px"].filter(Boolean).join(" "));
+  $("list").classList.toggle("no-move", !f.move);
+  for(const [id, on] of [["h-move", f.move], ["h-last", f.last], ["h-peak", f.peak], ["h-on", f.on], ["h-plays", f.plays]]) $(id).hidden = !on;
+  $("h-song").style.gridColumn = f.move ? "3/5" : "2/4";
+}
+const fullLength = () => sharedSnapshot ? sharedSnapshot.allRows.length : isRank() && rankCharts[ui.idx] ? rankCharts[ui.idx].rows.length : 0;
 
 function render(animate = true){
   if(linkedView){
@@ -2324,8 +2266,10 @@ function render(animate = true){
   applyStaticI18n();
   const t = T();
   const c = charts[ui.idx];
-  const prevName = ui.mode === "week" ? t.hLastWeek : t.hLastMonth;
-  $("headline").innerHTML = `${ui.mode === "week" ? t.week : t.month}<em>TOP ${ui.size}</em>`;
+  const prevName = isRank() ? t.rkCols.last : ui.mode === "week" ? t.hLastWeek : t.hLastMonth;
+  syncColumns(c ? c.fields : ALL_FIELDS);
+  $("headline").innerHTML = `${esc(chartName())}<em>TOP ${isRank() && c ? c.rows.length : ui.size}</em>`;
+  document.querySelector(".subnav").hidden = isRank();
   $("h-last").textContent = prevName;
   $("h-on").textContent = ui.mode === "week" ? t.hOnWeek : t.hOnMonth;
 
@@ -2336,6 +2280,8 @@ function render(animate = true){
     return;
   }
   $("plabel").textContent = c.label;
+  document.querySelector(".period").hidden = isRank() && charts.length < 2 && !c.label;
+  $("prev").hidden = $("next").hidden = isRank() && charts.length < 2;
   $("prev").disabled = ui.idx === 0;
   $("next").disabled = ui.idx === charts.length - 1;
   $("start").disabled = !c.rows.length;
@@ -2346,6 +2292,7 @@ function render(animate = true){
     return;
   }
 
+  const f = c.fields;
   $("list").innerHTML = c.rows.map((e, i) => {
     const s = SONGS[e.song], open = ui.sel === s.id, top = i === 0;
     const v = sourcesOf(s.id);
@@ -2359,7 +2306,7 @@ function render(animate = true){
     if(top){
       return `<li class="card top" style="--i:0">
         <button class="row" data-song="${s.id}" aria-expanded="${open}">
-          <span class="top-num-col"><span class="rank">1</span><span class="mv ${e.move}">${moveHtml(e)}</span></span>
+          <span class="top-num-col"><span class="rank">1</span>${f.move ? `<span class="mv ${e.move}">${moveHtml(e)}</span>` : ""}</span>
           <span class="top-art-wrap">${cover(s.id, true)}</span>
           <span class="info">
             <span class="top-meta-row">
@@ -2368,12 +2315,11 @@ function render(animate = true){
             </span>
             <span class="${titleCls}">${esc(s.title)}</span>
             <span class="artist">${esc(s.artist)}</span>
-            <span class="facts">
-              <span>${prevName}<b>${e.last || "–"}</b></span>
-              <span>${t.hPeak}<b data-roll="${e.peak}">${e.peak}</b></span>
-              <span>${t.champWeeks(unit())}<b data-roll="${e.ones}">${e.ones}</b></span>
-              <span>${t.onWeeks(unit())}<b data-roll="${e.on}">${e.on}</b></span>
-              <span>${t.hPlays}<b data-roll="${e.plays}">${e.plays}</b></span>
+            <span class="facts"${f.last || f.peak || f.on || f.plays ? "" : " hidden"}>
+              ${f.last ? `<span>${prevName}<b>${e.last || "–"}</b></span>` : ""}
+              ${f.peak ? `<span>${t.hPeak}<b>${e.peak}</b></span>` : ""}
+              ${f.on ? `<span>${t.champWeeks(unit())}<b>${e.ones}</b></span><span>${t.onWeeks(unit())}<b>${e.on}</b></span>` : ""}
+              ${f.plays ? `<span>${t.hPlays}<b>${e.plays ?? "–"}</b></span>` : ""}
             </span>
           </span>
           <span class="plus" aria-hidden="true">${open ? "−" : "+"}</span>
@@ -2384,13 +2330,13 @@ function render(animate = true){
     return `<li class="card" style="--i:${i}">
       <button class="row" data-song="${s.id}" aria-expanded="${open}">
         <span class="rank">${e.rank}</span>
-        <span class="mv ${e.move}">${moveHtml(e)}</span>
+        ${f.move ? `<span class="mv ${e.move}">${moveHtml(e)}</span>` : ""}
         ${cover(s.id, false)}
         <span><span class="${titleCls}">${esc(s.title)}</span><span class="artist">${esc(s.artist)}</span>${badgeHtml}</span>
-        <span class="num dim">${e.last || "–"}</span>
-        <span class="num">${e.peak}</span>
-        <span class="num">${e.on}</span>
-        <span class="num plays-col" data-roll="${e.plays}">${e.plays}</span>
+        ${f.last ? `<span class="num dim">${e.last || "–"}</span>` : ""}
+        ${f.peak ? `<span class="num">${e.peak}</span>` : ""}
+        ${f.on ? `<span class="num">${e.on}</span>` : ""}
+        ${f.plays ? `<span class="num plays-col">${e.plays ?? "–"}</span>` : ""}
         <span class="plus" aria-hidden="true">${open ? "−" : "+"}</span>
       </button>
       ${open ? '<div class="detail" id="detail"></div>' : ""}
@@ -2398,11 +2344,27 @@ function render(animate = true){
   }).join("");
 
   renderDetail();
-  // Silently pre-warm Apple preview for the first countdown track so Mobile Safari plays synchronously on tap!
-  if(c && c.rows.length){
-    const firstSong = SONGS[c.rows[c.rows.length - 1].song];
-    if(firstSong && !appleCache.has(firstSong.key)) fetchApplePreview(firstSong);
-  }
+  // Pre-warm the first countdown track's Apple preview so Mobile Safari can play it inside the tap
+  prefetchApple(c.rows[c.rows.length - 1].song);
+  watchCovers();
+}
+
+function prefetchApple(id){
+  const s = SONGS[id], src = s && pickSource(id, saved.source);
+  if(src && src.kind === "apple" && !appleCache.has(s.key)) fetchApplePreview(s);
+}
+function coverForm(el, songId){
+  const t = T(), key = SONGS[songId].key, c = coverChoice(songId), pick = saved.covers[key] || "auto";
+  el.innerHTML = `<label>${esc(t.coverLbl)} <select class="size-select">${
+    [["auto", t.coverAuto], ["yt", t.coverYt], ["apple", t.coverApple], ["text", t.coverText]]
+      .map(([v, name]) => `<option value="${v}"${v === pick ? " selected" : ""}>${esc(name)}</option>`).join("")}</select></label>${
+    c.kind === "apple" && c.page ? `<a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(t.coverLink)}</a>` : ""}`;
+  el.querySelector("select").onchange = e => {
+    if(e.target.value === "auto") delete saved.covers[key]; else saved.covers[key] = e.target.value;
+    persist();
+    refreshCovers(key);
+    coverForm(el, songId);
+  };
 }
 
 function renderDetail(){
@@ -2418,32 +2380,35 @@ function renderDetail(){
     const e = charts[i].rows.find(r => r.song === s.id);
     if(e) last = e;
   }
+  const f = charts[ui.idx].fields, counted = f.peak || f.on, played = charts.some(c => c.fields.plays), trend = charts.length > 1 && !sharedSnapshot;
   $("detail").innerHTML = `
-    <div class="tally">
+    <div class="tally"${counted ? "" : " hidden"}>
       <span>${t.hPeak}<b>${last ? last.peak : "–"}</b></span>
       <span>${t.onWeeks(unit())}<b>${last ? last.on : 0}</b></span>
       <span>${t.champWeeks(unit())}<b>${last ? last.ones : 0}</b></span>
       <span>${t.reEntry}<b>${last ? last.re : 0} ${t.times}</b></span>
     </div>
-    <div class="detail-grid">
+    ${trend ? `<div class="detail-grid">
       <div><h3>${t.rankTrend}</h3><div class="chart" id="c-rank"></div></div>
-      <div><h3>${t.playsTrend(unit())}</h3><div class="chart" id="c-plays"></div></div>
+      ${played ? `<div><h3>${t.playsTrend(unit())}</h3><div class="chart" id="c-plays"></div></div>` : ""}
     </div>
     <details class="table-wrap"><summary>${t.dataTable}</summary>
-      <table><thead><tr><th>${t.colTime}</th><th>${t.colRank}</th><th>${t.colPlays}</th></tr></thead>
-      <tbody>${series.map(d => `<tr><td>${esc(d.label)}</td><td>${d.rank || t.offChart}</td><td>${d.plays}</td></tr>`).reverse().join("")}</tbody></table>
-    </details>
-    <div class="link-box" id="d-link"></div>`;
-  drawChart($("c-rank"), series, "rank");
-  drawChart($("c-plays"), series, "plays");
+      <table><thead><tr><th>${t.colTime}</th><th>${t.colRank}</th>${played ? `<th>${t.colPlays}</th>` : ""}</tr></thead>
+      <tbody>${series.map(d => `<tr><td>${esc(d.label)}</td><td>${d.rank || t.offChart}</td>${played ? `<td>${d.plays}</td>` : ""}</tr>`).reverse().join("")}</tbody></table>
+    </details>` : ""}
+    <div class="link-box" id="d-link"></div>
+    <div class="cover-row" id="d-cover"></div>`;
+  if(trend) drawChart($("c-rank"), series, "rank");
+  if(trend && played) drawChart($("c-plays"), series, "plays");
   linkForm($("d-link"), s.id, "d");
+  coverForm($("d-cover"), s.id);
 }
 
 function drawChart(el, data, kind){
   const t = T();
   const W = Math.max(240, el.clientWidth - 24), H = kind === "rank" ? 148 : 148, L = 26, R = 8, Top = 10, B = 20;
   const n = data.length, step = (W - L - R) / Math.max(1, n), x = i => L + step * (i + .5);
-  const max = kind === "rank" ? ui.size : Math.max(4, ...data.map(d => d.plays));
+  const max = kind === "rank" ? (isRank() ? Math.max(5, ...charts.map(c => c.rows.length)) : ui.size) : Math.max(4, ...data.map(d => d.plays));
   const y = v => kind === "rank" ? Top + (v - 1) / Math.max(1, max - 1) * (H - Top - B) : H - B - v / max * (H - Top - B);
   const ticks = kind === "rank" ? [1, Math.round(max / 2), max] : [0, Math.round(max / 2), max];
   let g = ticks.map(tk => `<line x1="${L}" x2="${W - R}" y1="${y(tk)}" y2="${y(tk)}" stroke="var(--hair)"/><text x="${L - 6}" y="${y(tk) + 4}" text-anchor="end">${tk}</text>`).join("");
@@ -2482,9 +2447,10 @@ function drawChart(el, data, kind){
 }
 
 function linkForm(el, songId, prefix){
-  const t = T(), s = SONGS[songId], v = sourcesOf(songId);
+  const t = T(), s = SONGS[songId], v = sourcesOf(songId), own = localVideos.get(s.key);
   const q = encodeURIComponent(`${s.title} ${s.artist} MV`);
   const chips = [
+    own ? `<span class="saved-chip"><span class="src-tag">${esc(own.name)}</span> <button type="button" data-clear="local" title="Remove">×</button></span>` : "",
     v.mp4 ? `<span class="saved-chip"><span class="src-tag">MP4</span> ${clock(v.mp4Start)} <button type="button" data-clear="mp4" title="Remove">×</button></span>` : "",
     v.yt ? `<span class="saved-chip"><span class="src-tag yt">YouTube</span> ${esc(v.yt)} (${clock(v.ytStart)}) <button type="button" data-clear="yt" title="Remove">×</button></span>` : "",
     v.bv ? `<span class="saved-chip"><span class="src-tag bili">Bilibili</span> ${esc(v.bv)} (${clock(v.bvStart)}) <button type="button" data-clear="bili" title="Remove">×</button></span>` : ""
@@ -2494,6 +2460,7 @@ function linkForm(el, songId, prefix){
     <div class="link-head">
       <label for="${prefix}-url">${esc(t.mvLabel)}</label>
       <div class="quick-search">
+        <button type="button" class="link-local">${esc(t.mvLocal)}</button><input type="file" accept="video/*" hidden>
         <a href="https://search.bilibili.com/all?keyword=${q}" target="_blank" rel="noopener">${esc(t.searchBili)}</a>
         <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">${esc(t.searchYt)}</a>
       </div>
@@ -2504,7 +2471,10 @@ function linkForm(el, songId, prefix){
       <button type="submit">${esc(t.save)}</button>
     </form>
     ${chips ? `<div class="link-saved-row">${chips}</div>` : ""}
-    <p class="link-msg">${esc(t.mvHintDefault)}</p>`;
+    <p class="link-msg">${esc(own ? t.mvLocalOk : t.mvHintDefault)}</p>`;
+  const file = el.querySelector("input[type=file]"), redraw = () => { if(!$("stage").hidden) show(run.i); else render(); };
+  el.querySelector(".link-local").onclick = () => file.click();
+  file.onchange = () => { if(file.files[0]){ setLocalVideo(s.key, file.files[0]); redraw(); } };
 
   const msg = el.querySelector(".link-msg"), url = $(prefix + "-url"), start = $(prefix + "-start");
   url.oninput = () => {
@@ -2513,7 +2483,8 @@ function linkForm(el, songId, prefix){
   };
   el.querySelectorAll("[data-clear]").forEach(btn => {
     btn.onclick = () => {
-      if(btn.dataset.clear === "yt") saveSource(songId, { yt: "", ytStart: 0 });
+      if(btn.dataset.clear === "local") setLocalVideo(s.key, null);
+      else if(btn.dataset.clear === "yt") saveSource(songId, { yt: "", ytStart: 0 });
       else if(btn.dataset.clear === "mp4") saveSource(songId, { mp4: "", mp4Start: 0 });
       else saveSource(songId, { bv: "", bvStart: 0, bvPage: 1 });
       if(!$("stage").hidden) show(run.i); else render();
@@ -2560,21 +2531,32 @@ const run = {
   rafId: 0, lastNow: 0, pauseDelayId: 0
 };
 
+/* The info bar. Its look comes from a template, its content from barData(); see lower-third.js. */
+const bar = LowerThird.create();
+const barData = (e, f) => ({
+  rank: e.rank, title: SONGS[e.song].title, artist: SONGS[e.song].artist,
+  move: f.move ? e.move : null, delta: e.last ? Math.abs(e.last - e.rank) : 0,
+  plays: f.plays ? e.plays : null, peak: f.peak ? e.peak : null, weeks: f.on ? e.on : null
+});
+const barLabels = () => ({ move: T().hMove, plays: T().hPlays, peak: T().hPeak, weeks: T().onWeeks(unit()) });
+function fillTemplates(sel, value){
+  const opt = ([id, t]) => { const o = new Option(templateName(t), id); return o; };
+  const mine = document.createElement("optgroup");
+  mine.label = T().ltdMine;
+  mine.append(...saved.templates.map(x => opt([x.id, x.tpl])));
+  sel.replaceChildren(...LowerThird.ids().map(id => opt([id, LowerThird.get(id)])), ...(saved.templates.length ? [mine] : []));
+  sel.value = value;
+  if(sel.selectedIndex < 0) sel.value = "editorial";
+}
 function mountLowerThird(){
-  const ticker = $("ticker");
-  ticker.classList.remove("style-glass","style-editorial","style-neon","style-minimal","style-custom","hide-move","hide-plays","hide-peak","hide-on");
-  ticker.classList.add("style-" + saved.ltStyle);
-  if(saved.ltStyle === "custom") applyCustomLtTo(ticker, saved.customLt);
-  const host = saved.ltPos === "overlay" ? $("lt-overlay") : $("lt-below");
-  if(ticker.parentNode !== host) host.appendChild(ticker);
+  const place = saved.ltPos;
+  bar.setTemplate(templateById(saved.ltStyle)).setLabels(barLabels()).mount($(place === "below" ? "lt-below" : "lt-overlay"), { place });
   // If user switches to "below" mid-song after an overlay early-exit, restore it for the rest of the clip
-  if(saved.ltPos === "below" && run.phase === "play" && run.ltState === "exited"){
+  if(place === "below" && run.phase === "play" && run.ltState === "exited"){
     run.ltState = "entered";
-    ticker.classList.remove("lt-hidden", "lt-out");
-    ticker.classList.add("lt-in");
+    bar.reset(true);
   }
 }
-
 function setCurtain(op, durMs = 0, easing = "ease"){
   const c = $("curtain");
   c.style.transition = durMs > 0 ? `opacity ${durMs}ms ${easing}` : "none";
@@ -2685,6 +2667,7 @@ function showPoster(why, artUrl, isAppleStage = false){
     p.innerHTML = `<img class="poster-bg" alt="" src="${esc(artUrl)}"><span class="art"><img alt="" src="${esc(artUrl)}"></span>${isAppleStage ? `<span class="poster-tag">PREVIEW PROVIDED COURTESY OF ITUNES</span>` : (why ? `<div class="why">${esc(why)}</div>` : "")}`;
   }else{
     p.innerHTML = `${cover(e.song, true)}${why ? `<div class="why">${esc(why)}</div>` : ""}`;
+    watchCovers();
   }
 }
 
@@ -2711,11 +2694,7 @@ function startMp4Track(url, startSec){
 }
 
 function prefetchAppleAround(idx){
-  if(!run.queue.length) return;
-  for(let k = idx + 1; k <= Math.min(run.queue.length - 1, idx + 2); k++){
-    const sg = SONGS[run.queue[k].song];
-    if(sg && !appleCache.has(sg.key)) fetchApplePreview(sg);
-  }
+  run.queue.slice(idx + 1, idx + 3).forEach(e => prefetchApple(e.song));
 }
 
 function startAppleTrack(song, token){
@@ -2799,19 +2778,7 @@ function show(i){
   $("fill").style.width = "0%";
 
   // Reset Lower Third cleanly to hidden (will enter once after video/audio emerge)
-  const ticker = $("ticker");
-  ticker.classList.remove("lt-in", "lt-out");
-  ticker.classList.add("lt-hidden");
-  $("t-rank").textContent = e.rank;
-  $("t-song").textContent = s.title;
-  $("t-song").className = isCJK(s.title) ? "" : "latin";
-  $("t-artist").textContent = s.artist;
-  $("t-move").innerHTML = moveHtml(e);
-  $("t-move-box").className = "t-stat mv-" + e.move;
-  $("t-plays").textContent = e.plays;
-  $("t-peak").textContent = e.peak;
-  $("t-on").textContent = e.on;
-  $("t-on-l").textContent = t.onWeeks(unit());
+  bar.reset().setLabels(barLabels()).setData(barData(e, run.chart.fields));
   $("count").textContent = `${i + 1} / ${run.queue.length}`;
 
   // Mount media source
@@ -2862,34 +2829,11 @@ function show(i){
   linkForm($("s-link"), s.id, "s");
 }
 
-function enterLowerThird(){
-  const e = run.queue[run.i];
-  const ticker = $("ticker");
-  ticker.classList.remove("lt-hidden", "lt-out");
-  void ticker.offsetWidth;
-  ticker.classList.add("lt-in");
-  setTimeout(() => {
-    if(run.ltState === "entered" && run.queue[run.i] === e){
-      const delta = e.move === "up" ? (e.last - e.rank) : e.move === "down" ? (e.rank - e.last) : 0;
-      animateMoveRoll($("t-move"), e.move, delta);
-    }
-  }, 240);
-}
-
-function exitLowerThird(){
-  const ticker = $("ticker");
-  ticker.classList.remove("lt-in");
-  ticker.classList.add("lt-out");
-  setTimeout(() => {
-    if(run.ltState === "exited") ticker.classList.add("lt-hidden");
-  }, 560);
-}
-
 function populateRecap(){
   const t = T(), c = run.chart;
   const rows = c.rows.slice(0, 10);
   const topRow = rows[0], champ = SONGS[topRow.song];
-  $("recap-title").textContent = t.recapTitle(ui.mode, rows.length);
+  $("recap-title").textContent = t.recapTitle(chartName(), rows.length);
   $("recap-sub").textContent = c.label;
   $("recap-playing").textContent = t.recapNow(champ.title);
 
@@ -2919,7 +2863,7 @@ function populateRecap(){
       </div>
     </div>
     <div class="recap-champ-meta">
-      <span><strong>${topRow.plays}</strong>${esc(t.hPlays)} · <strong>${topRow.on}</strong>${esc(t.onWeeks(unit()))}</span>
+      <span>${[c.fields.plays && topRow.plays !== null ? `<strong>${topRow.plays}</strong>${esc(t.hPlays)}` : "", c.fields.on ? `<strong>${topRow.on}</strong>${esc(t.onWeeks(unit()))}` : ""].filter(Boolean).join(" · ")}</span>
       ${srcBadgeFor(champ.id)}
     </div>`;
 
@@ -2932,7 +2876,7 @@ function populateRecap(){
         <b class="${isCJK(s.title) ? "" : "latin"}">${esc(s.title)}</b>
         <span>${esc(s.artist)}</span>
       </span>
-      <span class="recap-mv ${e.move}">${moveHtml(e)}</span>
+      <span class="recap-mv ${e.move || ""}">${moveHtml(e)}</span>
       ${srcBadgeFor(s.id)}
     </div>`;
   }).join("");
@@ -2941,7 +2885,9 @@ function populateRecap(){
 function startOutro(){
   run.phase = "outro";
   run.elapsed = 0;
+  $("recap").classList.toggle("silent", !run.activeSrc);
   populateRecap();
+  watchCovers();
   $("recap").classList.add("show");
   // #1 audio & video continue playing uninterrupted underneath the Recap!
 }
@@ -3071,7 +3017,7 @@ function loop(now){
     // 3. Lower Third Single Entrance (Staggered AFTER video & audio emerge)
     if(run.ltState === "idle" && tMs >= t_lt_in){
       run.ltState = "entered";
-      enterLowerThird();
+      bar.enter();
     }
 
     // 4. Lower Third Single Exit:
@@ -3080,7 +3026,7 @@ function loop(now){
     const exitAt = saved.ltPos === "below" ? (Tms - 450) : t_lt_out;
     if(run.ltState === "entered" && tMs >= exitAt){
       run.ltState = "exited";
-      exitLowerThird();
+      bar.exit();
     }
 
     // 5. End of Clip
@@ -3192,9 +3138,8 @@ function openStage(){
   run.chart = c;
   run.queue = [...c.rows].reverse();
   run.paused = false;
-  $("s-title").textContent = T().stageTitle(ui.mode, c.label);
+  $("s-title").textContent = T().stageTitle(chartName(), c.label);
   $("src-pref").value = saved.source;
-  $("lt-style").value = saved.ltStyle;
   $("lt-pos").value = saved.ltPos;
   syncLtDurUI();
   applyCleanFeedUI();
@@ -3249,7 +3194,7 @@ function go(delta){
       setPauseBtn("playing");
       setSlate(false);
       setCurtain(0, 260, "ease-out");
-      if(run.ltState !== "exited"){ run.ltState = "exited"; exitLowerThird(); }
+      if(run.ltState !== "exited"){ run.ltState = "exited"; bar.exit(); }
       startOutro();
     }
     return;
@@ -3260,7 +3205,7 @@ function go(delta){
   setPauseBtn("playing");
   setSlate(false);
   // Brief 240ms broadcast dark-breath & fade before cutting to next/prev track
-  if(run.ltState === "entered"){ run.ltState = "exited"; exitLowerThird(); }
+  if(run.ltState === "entered"){ run.ltState = "exited"; bar.exit(); }
   setCurtain(1, 200, "ease-in");
   if(run.ytReady && run.activeSrc && run.activeSrc.kind === "yt") try{ run.player.setVolume(0); }catch(e){}
   if(run.appleReady && run.activeSrc && run.activeSrc.kind === "apple") try{ $("apple-audio").volume = 0; }catch(e){}
@@ -3506,6 +3451,31 @@ async function loadDatasetLocal(){
   }catch(e){}
   return null;
 }
+/* The hand-made chart is kept next to the imported history, not in its place. */
+const RANK_KEY = "ranking";
+async function storeSet(key, value){
+  try{
+    const db = await openIDB();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(value, key);
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+    return true;
+  }catch(e){}
+  try{ localStorage.setItem("myboard." + key, JSON.stringify(value)); return true; }catch(e){ return false; }
+}
+async function storeGet(key){
+  try{
+    const db = await openIDB();
+    const v = await new Promise((res, rej) => {
+      const req = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error);
+    });
+    if(v) return v;
+  }catch(e){}
+  try{ return JSON.parse(localStorage.getItem("myboard." + key)); }catch(e){ return null; }
+}
 async function clearDatasetLocal(){
   try{
     const db = await openIDB();
@@ -3574,7 +3544,7 @@ function truncCanvasText(ctx, text, maxW){
 function drawSharePoster(){
   const c = charts[ui.idx];
   if(!c || !c.rows.length) return;
-  const rows = c.rows.slice(0, ui.size);
+  const rows = c.rows.slice(0, ui.size), f = c.fields;
   const t = T();
   const dark = shareTheme === "dark";
   const canvas = $("share-canvas");
@@ -3606,7 +3576,7 @@ function drawSharePoster(){
   ctx.font = `600 50px ${serifFam}`;
   const wMy = ctx.measureText(BRAND.head).width;
   ctx.font = `400 50px ${condFam}`;
-  const wBB = ctx.measureText("BB").width;
+  const wBB = ctx.measureText(BRAND.tail).width;
   const startX = (W - (wMy + wBB + 18)) / 2;
   ctx.fillStyle = "#ffffff";
   ctx.font = `600 50px ${serifFam}`;
@@ -3621,8 +3591,8 @@ function drawSharePoster(){
   // Headline + Period
   const pad = 68;
   ctx.fillStyle = ink;
-  const modeStr = ui.mode === "week" ? t.week : t.month;
-  ctx.font = `600 64px ${cjkOrSerif(modeStr)}`;
+  ctx.font = `600 64px ${cjkOrSerif(chartName())}`;
+  const modeStr = truncCanvasText(ctx, chartName(), W - pad * 2 - 240);
   const wMode = ctx.measureText(modeStr).width;
   ctx.fillText(modeStr, pad, 214);
   ctx.fillStyle = red;
@@ -3649,7 +3619,7 @@ function drawSharePoster(){
   // #1 movement below red block
   ctx.font = `800 24px ${sansFam}`;
   ctx.fillStyle = topE.move === "up" ? "#15803d" : topE.move === "down" ? "#dc2626" : topE.move === "new" ? red : topE.move === "re" ? "#d97706" : muted;
-  const mv1 = topE.move === "up" ? `▲ ${topE.last - topE.rank}` : topE.move === "down" ? `▼ ${topE.rank - topE.last}` : topE.move === "same" ? "—" : topE.move.toUpperCase();
+  const mv1 = !topE.move ? "" : topE.move === "up" ? `▲ ${topE.last - topE.rank}` : topE.move === "down" ? `▼ ${topE.rank - topE.last}` : topE.move === "same" ? "—" : topE.move.toUpperCase();
   ctx.fillText(mv1, pad + 44, y1 + 162);
   ctx.textAlign = "left";
 
@@ -3667,7 +3637,9 @@ function drawSharePoster(){
 
   ctx.fillStyle = ink;
   ctx.font = `600 20px ${sansFam}`;
-  ctx.fillText(`${topE.plays} ${t.hPlays}  ·  ${t.hPeak} #${topE.peak}  ·  ${topE.on} ${t.onWeeks(unit())}`, pad + 116, y1 + 168);
+  ctx.fillText([
+    f.plays && topE.plays !== null && `${topE.plays} ${t.hPlays}`, f.peak && `${t.hPeak} #${topE.peak}`, f.on && `${topE.on} ${t.onWeeks(unit())}`
+  ].filter(Boolean).join("  ·  "), pad + 116, y1 + 168);
 
   ctx.fillStyle = hair;
   ctx.fillRect(pad, y1 + 204, W - pad * 2, 2);
@@ -3684,7 +3656,8 @@ function drawSharePoster(){
     ctx.fillText(String(e.rank), pad + 32, rowMid + 16);
 
     // Circular movement badge
-    const bx = pad + 106, by = rowMid;
+    const bx = pad + 106, by = rowMid, tx = f.move ? pad + 158 : pad + 92;
+    if(f.move){
     ctx.fillStyle = e.move === "up" ? "#15803d" : e.move === "down" ? "#dc2626" : e.move === "new" ? (dark ? "#2a2a2e" : "#111111") : e.move === "re" ? "#d97706" : "#888888";
     ctx.beginPath();
     ctx.arc(bx, by, 24, 0, Math.PI * 2);
@@ -3693,17 +3666,19 @@ function drawSharePoster(){
     ctx.font = e.move === "new" || e.move === "re" ? `800 14px ${sansFam}` : `800 17px ${sansFam}`;
     const mvTxt = e.move === "up" ? `▲${e.last - e.rank}` : e.move === "down" ? `▼${e.rank - e.last}` : e.move === "same" ? "—" : e.move.toUpperCase();
     ctx.fillText(mvTxt, bx, by + 6);
+    }
 
     // Title & Artist
     ctx.textAlign = "left";
     ctx.fillStyle = ink;
     ctx.font = `${isCJK(s.title) ? "600" : "italic 600"} 32px ${cjkOrSerif(s.title)}`;
-    ctx.fillText(truncCanvasText(ctx, s.title, W - pad * 2 - 270), pad + 158, rowMid - 2);
+    ctx.fillText(truncCanvasText(ctx, s.title, W - pad * 2 - 270), tx, rowMid - 2);
     ctx.fillStyle = muted;
     ctx.font = `400 20px ${sansFam}`;
-    ctx.fillText(truncCanvasText(ctx, s.artist, W - pad * 2 - 270), pad + 158, rowMid + 30);
+    ctx.fillText(truncCanvasText(ctx, s.artist, W - pad * 2 - 270), tx, rowMid + 30);
 
     // Plays right-aligned
+    if(f.plays && e.plays !== null){
     ctx.textAlign = "right";
     ctx.fillStyle = ink;
     ctx.font = `400 34px ${rankFam}`;
@@ -3712,6 +3687,7 @@ function drawSharePoster(){
     ctx.font = `600 13px ${sansFam}`;
     ctx.fillText(t.hPlays, W - pad, rowMid + 28);
     ctx.textAlign = "left";
+    }
 
     ctx.fillStyle = hair;
     ctx.fillRect(pad, cy + 98, W - pad * 2, 1);
@@ -3730,11 +3706,12 @@ function drawSharePoster(){
 function buildShareText(){
   const c = charts[ui.idx], t = T();
   const rows = c.rows.slice(0, ui.size);
-  const head = `${BRAND.name} · ${ui.mode === "week" ? t.week : t.month} TOP ${rows.length} (${c.label})`;
+  const head = `${BRAND.name} · ${chartName()} TOP ${rows.length}${c.label ? ` (${c.label})` : ""}`;
   const lines = rows.map(e => {
     const s = SONGS[e.song];
-    const mv = e.move === "up" ? `▲${e.last - e.rank}` : e.move === "down" ? `▼${e.rank - e.last}` : e.move === "same" ? "—" : e.move.toUpperCase();
-    return `${String(e.rank).padStart(2, "0")}. ${s.title} — ${s.artist} [${mv} · ${e.plays}${t.hPlays}]`;
+    const mv = !e.move ? "" : e.move === "up" ? `▲${e.last - e.rank}` : e.move === "down" ? `▼${e.rank - e.last}` : e.move === "same" ? "—" : e.move.toUpperCase();
+    const extra = [mv, c.fields.plays && e.plays !== null ? `${e.plays}${t.hPlays}` : ""].filter(Boolean);
+    return `${String(e.rank).padStart(2, "0")}. ${s.title} — ${s.artist}${extra.length ? ` [${extra.join(" · ")}]` : ""}`;
   });
   return [head, "—".repeat(24), ...lines].join("\n");
 }
@@ -3807,10 +3784,27 @@ function tryLoadDemoLink(){
   return true;
 }
 
+async function packHash(name, data){
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  if(typeof CompressionStream === "function"){
+    try{ return `#${name}=${bytesToB64Url(await deflateBytes(bytes))}`; }catch(e){}
+  }
+  return `#${name}0=${bytesToB64Url(bytes)}`;
+}
 async function buildShareLink(){
   const base = location.href.split("#")[0];
   if(!sharedSnapshot && datasetMeta.source === "demo") return base + buildDemoHash();
   const c = charts[ui.idx];
+  if(isRank()){
+    // [3, name, label, [[title, artist, move, last, peak, on, plays, yt, ytStart, bv, bvStart], …]], null = not known
+    const f = c.fields;
+    return base + await packHash("s", [3, chartName(), c.label, c.rows.map(e => {
+      const s = SONGS[e.song], v = sourcesOf(s.id);
+      const row = [s.title, s.artist, f.move ? SHARE_MOVES.indexOf(e.move) : null, e.last, f.peak ? e.peak : null, f.on ? e.on : null, f.plays ? e.plays : null, v.yt, v.ytStart, v.bv, v.bvStart];
+      while(!row[row.length - 1] && row.length > 2) row.pop();
+      return row;
+    })]);
+  }
   const rows = c.rows.slice(0, 20).map(e => {
     const s = SONGS[e.song], v = sourcesOf(s.id);
     const mv = Math.max(0, SHARE_MOVES.indexOf(e.move));
@@ -3820,14 +3814,7 @@ async function buildShareLink(){
     return row;
   });
   const snap = [2, ui.mode === "month" ? 1 : 0, c.label, rows, ui.size === 20 ? 1 : 0];
-  const bytes = new TextEncoder().encode(JSON.stringify(snap));
-  if(typeof CompressionStream === "function"){
-    try{
-      const z = await deflateBytes(bytes);
-      return `${base}#s=${bytesToB64Url(z)}`;
-    }catch(e){}
-  }
-  return `${base}#s0=${bytesToB64Url(bytes)}`;
+  return base + await packHash("s", snap);
 }
 
 function openShareModal(){
@@ -3843,6 +3830,31 @@ function openShareModal(){
 }
 
 let sharedSnapshot = null, oldShareLink = false;
+function showSharedRanking([, name, label, list]){
+  if(!Array.isArray(list)) return false;
+  const text = (v, max) => String(v ?? "").slice(0, max), num = v => v !== null && v !== undefined && Number.isFinite(+v) ? Math.min(1e9, Math.max(0, Math.trunc(+v))) : null;
+  list = list.filter(Array.isArray).slice(0, Ranking.MAX_ROWS);
+  if(!list.length) return false;
+  SONGS = list.map((x, id) => ({
+    id, title: text(x[0], 200), artist: text(x[1], 200), key: songKey(text(x[0], 200), text(x[1], 200)), dur: 0,
+    yt: /^[\w-]{11}$/.test(x[7]) ? x[7] : "", start: num(x[8]) || 0, bv: /^(BV[0-9A-Za-z]{10}|av\d+)$/.test(x[9]) ? x[9] : "", bvStart: num(x[10]) || 0, bvPage: 1
+  }));
+  PLAYS = [];
+  const rows = list.map((x, i) => {
+    const rank = i + 1, last = num(x[3]) || null, move = x[2] === null || x[2] === undefined ? null : SHARE_MOVES[x[2]] || null;
+    return { song: i, rank, last: move === "up" || move === "down" || move === "same" ? last || rank : null, move, peak: num(x[4]) || rank, on: num(x[5]) || 1, plays: num(x[6]), sec: 0, ones: rank === 1 ? 1 : 0, re: move === "re" ? 1 : 0 };
+  });
+  const some = i => list.some(x => num(x[i]) !== null);
+  sharedSnapshot = {
+    rank: true, name: text(name, 60), label: text(label, 40), short: text(label, 40), allRows: rows,
+    fields: { move: rows.some(r => r.move), last: rows.some(r => r.last), peak: some(4), on: some(5), plays: some(6) },
+    bucket: new Map(rows.map(r => [r.song, { plays: r.plays || 0 }]))
+  };
+  ui.size = 100;
+  rebuild(true);
+  $("share-banner").hidden = false;
+  return true;
+}
 async function tryLoadShareHash(){
   const h = location.hash || "";
   const isDeflated = h.startsWith("#s=");
@@ -3857,6 +3869,7 @@ async function tryLoadShareHash(){
       bytes = await inflateBytes(bytes);
     }
     const snap = JSON.parse(new TextDecoder().decode(bytes));
+    if(Array.isArray(snap) && snap[0] === 3) return showSharedRanking(snap);
     let mode, label, rowsRaw, sizePref;
     if(Array.isArray(snap) && snap[0] === 2){
       mode = snap[1] === 1 ? "month" : "week";
@@ -3911,7 +3924,7 @@ async function tryLoadShareHash(){
     SONGS = songs;
     PLAYS = [];
     const bucket = new Map(rows.map(r => [r.song, { song: r.song, plays: r.plays, sec: r.sec }]));
-    sharedSnapshot = { a: Date.now(), b: Date.now() + 7 * DAY, label, short: label, allRows: rows, bucket };
+    sharedSnapshot = { fields: ALL_FIELDS, label, short: label, allRows: rows, bucket };
     charts = [{ ...sharedSnapshot, rows: rows.slice(0, ui.size), valid: rows.length, skipped: 0 }];
     ui.idx = 0; ui.sel = null;
     $("share-banner-txt").textContent = T().shBanner(label);
@@ -3929,7 +3942,21 @@ function loadDataset(ds){
   SONGS = ds.songs;
   PLAYS = ds.plays;
   datasetMeta = ds.meta;
+  if(ui.size > 20) ui.size = 10;
   rebuild(true);
+}
+function showRanking(r, period){
+  sharedSnapshot = null;
+  linkedView = null;
+  $("share-banner").hidden = true;
+  const built = Ranking.build(r);
+  SONGS = built.songs.map(s => ({ ...s, dur: 0, yt: "", start: 0, bv: "", bvStart: 0, bvPage: 1 }));
+  PLAYS = [];
+  datasetMeta = { source: "ranking", name: r.name };
+  rankCharts = built.charts;
+  ui.size = 100;
+  rebuild(true);
+  if(period !== undefined && charts[period]){ ui.idx = period; render(); }
 }
 
 function rebuild(jumpLatestWithRows){
@@ -3939,7 +3966,12 @@ function rebuild(jumpLatestWithRows){
     render();
     return;
   }
-  charts = buildCharts(ui.mode, ui.size);
+  charts = isRank()
+    ? rankCharts.map((c, i) => {
+        const label = c.label || (rankCharts.length > 1 ? T().rkPeriodNo(i + 1) : "");
+        return { ...c, label, short: label, rows: c.rows.slice(0, ui.size), bucket: new Map(c.rows.map(r => [r.song, { plays: r.plays || 0 }])) };
+      })
+    : buildCharts(ui.mode, ui.size);
   ui.sel = null;
   if(jumpLatestWithRows){
     let target = charts.length - 1;
@@ -4062,100 +4094,143 @@ $("lt-dur-auto").onclick = setAutoLtDur;
 $("ltd-dur-sec").onchange = e => setCustomLtDur(e.target.value);
 $("ltd-dur-auto").onclick = setAutoLtDur;
 
-/* Custom Lower Third Template Designer */
-let draftLt = { ...saved.customLt };
-function syncDesignerControls(){
-  $("ltd-bg-color").value = draftLt.bgColor;
-  $("ltd-bg-alpha").value = draftLt.bgAlpha;
-  $("ltd-bg-alpha-v").textContent = `${draftLt.bgAlpha}%`;
-  $("ltd-blur").value = draftLt.blur;
-  $("ltd-blur-v").textContent = `${draftLt.blur}px`;
-  $("ltd-border-alpha").value = draftLt.borderAlpha;
-  $("ltd-border-v").textContent = `${draftLt.borderAlpha}%`;
-  $("ltd-rank-bg").value = draftLt.rankBg;
-  $("ltd-rank-text").value = draftLt.rankText;
-  $("ltd-rank-hash").checked = !!draftLt.rankHash;
-  $("ltd-text-color").value = draftLt.textColor;
-  $("ltd-sub-color").value = draftLt.subColor;
-  $("ltd-accent-color").value = draftLt.accentColor;
-  $("ltd-accent-w").value = String(draftLt.accentW);
-  $("ltd-font").value = draftLt.font;
-  $("ltd-density").value = draftLt.density;
-  $("ltd-show-move").checked = !!draftLt.showMove;
-  $("ltd-show-plays").checked = !!draftLt.showPlays;
-  $("ltd-show-peak").checked = !!draftLt.showPeak;
-  $("ltd-show-on").checked = !!draftLt.showOn;
-  applyCustomLtTo($("ltd-preview-ticker"), draftLt);
+/* Lower-third template designer. Each control edits one path of the template; its kind, range and
+   choices come from LowerThird.SCHEMA, so a new template field only needs a line here. */
+const LTD_ROWS = [
+  ["shape", ["layout"]], ["size", ["density", "motion"]], ["shadow", ["shadow"]],
+  ["bg", ["background.color", "background.opacity"]], ["fade", ["background.fade"]], ["blur", ["background.blur"]],
+  ["rank", ["rank.background", "rank.color", "rank.backgroundOpacity"]], ["rankStyle", ["rank.size", "rank.prefix"]], ["accent", ["accent.color", "accent.width", "accent.side"]],
+  ["title", ["title.color", "title.font"]], ["titleBg", ["title.background", "title.backgroundOpacity"]], ["latin", ["title.italic", "title.uppercase", "title.shadow"]],
+  ["artist", ["artist.color"]], ["stats", ["stats.color", "stats.labelColor", "stats.dividerColor"]], ["move", ["move.up", "move.down", "move.new", "move.re"]],
+  ["border", ["border.color", "border.opacity"]], ["fields", ["stats.fields"]]
+];
+const SAMPLE = { rank: 1, title: "Die With A Smile", artist: "Lady Gaga, Bruno Mars", move: "up", delta: 3, plays: 16, peak: 1, weeks: 6 };
+const SAMPLE_ZH = { ...SAMPLE, title: "晴天 Sunny Day", artist: "周杰伦" };
+const ltd = { draft: null, id: null, preview: LowerThird.create(), timer: 0 };
+const pathRule = p => p.split(".").reduce((o, k) => o[k], LowerThird.SCHEMA);
+const pathGet = p => p.split(".").reduce((o, k) => o[k], ltd.draft);
+function pathSet(p, v){
+  const keys = p.split("."), last = keys.pop();
+  keys.reduce((o, k) => o[k], ltd.draft)[last] = v;
+  ltd.preview.setTemplate(ltd.draft);
+}
+function ltdControl(path, name){
+  const rule = pathRule(path), v = pathGet(path), t = T();
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+  if(rule.type === "color") return [Object.assign(make("input", { type: "color", value: v, oninput: e => pathSet(path, e.target.value) }), { ariaLabel: name })];
+  if(rule.type === "enum"){
+    const sel = make("select", { className: "ctrl-select", onchange: e => pathSet(path, e.target.value) });
+    sel.append(...rule.values.map(x => new Option(t.ltdOpt[x], x)));
+    sel.value = v; sel.ariaLabel = name;
+    return [sel];
+  }
+  if(rule.type === "number"){
+    const out = make("code", { textContent: v });
+    const range = make("input", { type: "range", min: rule.min, max: rule.max, value: v, oninput: e => { out.textContent = e.target.value; pathSet(path, +e.target.value); } });
+    range.ariaLabel = name;
+    return [range, out];
+  }
+  const check = (label, on, change) => {
+    const el = make("label", {});
+    el.append(make("input", { type: "checkbox", checked: on, onchange: e => change(e.target.checked) }), " " + label);
+    return el;
+  };
+  if(rule.type === "boolean") return [check(t.ltdOpt[path.split(".").pop()], v, on => pathSet(path, on))];
+  const names = barLabels();
+  return LowerThird.FIELDS.map(f => check(names[f], v.includes(f), on => {
+    const now = new Set(pathGet(path));
+    now[on ? "add" : "delete"](f);
+    pathSet(path, LowerThird.FIELDS.filter(x => now.has(x)));
+  }));
+}
+function drawDesigner(message = ""){
+  const t = T();
+  fillTemplates($("ltd-base"), ltd.base);
+  const nameField = document.createElement("div");
+  nameField.className = "lt-field";
+  const nameInput = Object.assign(document.createElement("input"), { className: "lt-text", maxLength: 40, value: ltd.draft.name[saved.lang === "en" ? "en" : "zh"], oninput: e => { ltd.draft.name = { zh: e.target.value, en: e.target.value }; } });
+  nameField.append(Object.assign(document.createElement("label"), { textContent: t.ltdL.name }), nameInput);
+  nameInput.ariaLabel = t.ltdL.name;
+  $("ltd-grid").replaceChildren(nameField, ...LTD_ROWS.map(([key, paths]) => {
+    const field = document.createElement("div"), row = document.createElement("div");
+    field.className = "lt-field";
+    const plain = /boolean|fields/.test(pathRule(paths[0]).type);
+    row.className = plain ? "lt-checks" : "lt-color-row";
+    row.append(...paths.flatMap(p => ltdControl(p, t.ltdL[key])));
+    field.append(Object.assign(document.createElement("label"), { textContent: t.ltdL[key] }), row);
+    return field;
+  }));
+  $("ltd-delete").hidden = !ltd.id;
+  $("ltd-apply").textContent = ltd.id ? t.ltdSave : t.ltdSaveNew;
+  $("ltd-msg").textContent = message;
+  ltd.preview.setLabels(barLabels()).setData(saved.lang === "en" ? SAMPLE : SAMPLE_ZH).setTemplate(ltd.draft).mount($("ltd-preview"), { place: "overlay" }).reset(true);
   syncLtDurUI();
 }
-function readDesignerControls(){
-  draftLt = {
-    bgColor: $("ltd-bg-color").value,
-    bgAlpha: +$("ltd-bg-alpha").value,
-    blur: +$("ltd-blur").value,
-    borderAlpha: +$("ltd-border-alpha").value,
-    rankBg: $("ltd-rank-bg").value,
-    rankText: $("ltd-rank-text").value,
-    rankHash: $("ltd-rank-hash").checked,
-    textColor: $("ltd-text-color").value,
-    subColor: $("ltd-sub-color").value,
-    accentColor: $("ltd-accent-color").value,
-    accentW: +$("ltd-accent-w").value,
-    font: $("ltd-font").value,
-    density: $("ltd-density").value,
-    showMove: $("ltd-show-move").checked,
-    showPlays: $("ltd-show-plays").checked,
-    showPeak: $("ltd-show-peak").checked,
-    showOn: $("ltd-show-on").checked
-  };
-  syncDesignerControls();
+function loadDraft(id){
+  const mine = myTemplate(id), tpl = templateById(id);
+  ltd.base = id;
+  ltd.id = mine ? id : null;
+  ltd.draft = JSON.parse(JSON.stringify(tpl));
+  if(!mine) ltd.draft.name = { zh: I18N.zh.ltdCopy(tpl.name.zh), en: I18N.en.ltdCopy(tpl.name.en) };
 }
-[
-  "ltd-bg-color","ltd-bg-alpha","ltd-blur","ltd-border-alpha","ltd-rank-bg","ltd-rank-text",
-  "ltd-rank-hash","ltd-text-color","ltd-sub-color","ltd-accent-color","ltd-accent-w",
-  "ltd-font","ltd-density","ltd-show-move","ltd-show-plays","ltd-show-peak","ltd-show-on"
-].forEach(id => { $(id).oninput = $(id).onchange = readDesignerControls; });
-
-$("lt-designer-modal").querySelectorAll("[data-lt-preset]").forEach(btn => {
-  btn.onclick = () => { draftLt = { ...LT_PRESETS[btn.dataset.ltPreset] }; syncDesignerControls(); };
-});
 $("open-lt-designer").onclick = () => {
-  draftLt = { ...saved.customLt };
-  syncDesignerControls();
+  loadDraft(saved.ltStyle);
+  drawDesigner();
   $("lt-designer-modal").hidden = false;
 };
+$("ltd-base").onchange = e => { loadDraft(e.target.value); drawDesigner(); };
 $("close-lt-designer").onclick = $("ltd-cancel").onclick = () => { $("lt-designer-modal").hidden = true; };
 $("lt-designer-modal").onclick = e => { if(e.target === $("lt-designer-modal")) $("lt-designer-modal").hidden = true; };
-$("ltd-reset").onclick = () => { draftLt = { ...DEFAULT_CUSTOM_LT }; setAutoLtDur(); syncDesignerControls(); };
-$("ltd-export").onclick = () => downloadBlob("loop-chart-lower-third.json", JSON.stringify(draftLt, null, 2), "application/json;charset=utf-8");
-$("ltd-apply").onclick = () => {
-  saved.customLt = { ...draftLt };
-  saved.ltStyle = "custom";
+$("ltd-import").onclick = () => $("ltd-file").click();
+$("ltd-file").onchange = async e => {
+  const file = e.target.files[0], t = T();
+  e.target.value = "";
+  if(!file) return;
+  const r = file.size > 65536 ? { ok: false, error: "size" } : LowerThird.readTemplate(await file.text());
+  if(!r.ok){ $("ltd-msg").textContent = t.ltdErr[r.error]; return; }
+  ltd.draft = r.template;
+  ltd.id = null;
+  if(!ltd.draft.name.zh) ltd.draft.name = { zh: I18N.zh.ltdUntitled, en: I18N.en.ltdUntitled };
+  drawDesigner([t.ltdImported(templateName(ltd.draft)), r.warnings.length ? t.ltdSkipped(r.warnings.length) : ""].join(" ").trim());
+};
+$("ltd-export").onclick = () => {
+  const name = templateName(ltd.draft).replace(/[\\/:*?"<>|\s]+/g, "-").slice(0, 40) || "template";
+  downloadBlob(`${name}.lower-third.json`, JSON.stringify(LowerThird.readTemplate(ltd.draft).template, null, 2), "application/json;charset=utf-8");
+};
+$("ltd-delete").onclick = () => {
+  saved.templates = saved.templates.filter(x => x.id !== ltd.id);
+  if(saved.ltStyle === ltd.id) saved.ltStyle = "editorial";
   persist();
-  $("lt-style").value = "custom";
+  fillTemplates($("lt-style"), saved.ltStyle);
+  mountLowerThird();
+  loadDraft(saved.ltStyle);
+  drawDesigner();
+};
+$("ltd-apply").onclick = () => {
+  const { template } = LowerThird.readTemplate(ltd.draft);
+  if(!template.name.zh) template.name = { zh: I18N.zh.ltdUntitled, en: I18N.en.ltdUntitled };
+  const mine = myTemplate(ltd.id);
+  if(mine) mine.tpl = template;
+  else{
+    ltd.id = "my-" + Date.now().toString(36);
+    saved.templates.push({ id: ltd.id, tpl: template });
+  }
+  saved.ltStyle = ltd.id;
+  persist();
+  fillTemplates($("lt-style"), saved.ltStyle);
   mountLowerThird();
   $("lt-designer-modal").hidden = true;
 };
-let ltdPreviewTimer = 0;
 $("ltd-replay-anim").onclick = () => {
-  clearTimeout(ltdPreviewTimer);
-  const pt = $("ltd-preview-ticker");
-  pt.classList.remove("lt-in", "lt-out");
-  pt.classList.add("lt-hidden");
-  void pt.offsetWidth;
-  setTimeout(() => {
-    pt.classList.remove("lt-hidden");
-    void pt.offsetWidth;
-    pt.classList.add("lt-in");
-    setTimeout(() => {
-      animateMoveRoll(pt.querySelector(".d-move-box b"), "up", 3);
-    }, 240);
-    ltdPreviewTimer = setTimeout(() => {
-      pt.classList.remove("lt-in");
-      pt.classList.add("lt-out");
-      setTimeout(() => { pt.classList.remove("lt-out"); pt.classList.add("lt-in"); }, 850);
+  clearTimeout(ltd.timer);
+  ltd.preview.reset();
+  ltd.timer = setTimeout(() => {
+    ltd.preview.enter();
+    ltd.timer = setTimeout(() => {
+      ltd.preview.exit();
+      ltd.timer = setTimeout(() => ltd.preview.enter(), 900);
     }, 2400);
-  }, 120);
+  }, 200);
 };
 $("toggle-clean").onclick = () => {
   saved.cleanFeed = !saved.cleanFeed;
@@ -4168,13 +4243,186 @@ $("clean-scale").oninput = e => {
   applyCleanFeedUI();
 };
 
-// Import modal events
-$("open-import").onclick = () => {
+/* ---------- Make a chart ----------
+   ed is the working copy: { name, periods: [{ label, rows }], at }. Nothing is kept until "Make the chart". */
+let ed = null;
+const RK_KEYS = ["title", "artist", "link", "last", "peak", "weeks", "plays"];
+const blankRow = () => ({ title: "", artist: "", link: "", last: "", peak: "", weeks: "", plays: "" });
+const lastText = v => v === "new" ? (saved.lang === "en" ? "new" : "新") : v === "re" ? (saved.lang === "en" ? "re" : "重返") : v ?? "";
+const toEdRow = (r, stored) => {
+  const link = r.link || (stored ? linkOf(Ranking.keyOf(r.title, r.artist)) : "");
+  return { title: r.title, artist: r.artist, link, was: stored ? link : "", last: lastText(r.last), peak: r.peak ?? "", weeks: r.weeks ?? "", plays: r.plays ?? "" };
+};
+const edNow = () => ed.periods[ed.at];
+const edFilled = p => p.rows.filter(r => RK_KEYS.some(k => String(r[k]).trim()));
+function loadEd(r, stored){
+  ed = { name: r ? r.name : "", periods: r ? r.periods.map(p => ({ label: p.label, rows: p.rows.map(x => toEdRow(x, stored)) })) : [{ label: "", rows: [] }], at: 0 };
+  ed.at = isRank() && !sharedSnapshot && stored ? Math.min(ui.idx, ed.periods.length - 1) : ed.periods.length - 1;
+}
+function rkSay(text = "", bad = false){
+  $("rk-msg").textContent = text;
+  $("rk-msg").classList.toggle("bad", bad);
+}
+function drawEd(){
+  const t = T(), p = edNow();
+  $("rk-name").value = ed.name;
+  $("rk-period").value = p.label;
+  $("rk-pick").replaceChildren(...ed.periods.map((x, i) => new Option(x.label || t.rkPeriodNo(i + 1), i)));
+  $("rk-pick").value = String(ed.at);
+  $("rk-pick").hidden = $("rk-del").hidden = ed.periods.length < 2;
+  while(p.rows.length < 3) p.rows.push(blankRow());
+  const cols = RK_KEYS.filter((k, i) => i < 4 || p.rows.some(r => r[k] !== ""));
+  const table = $("rk-table");
+  table.style.setProperty("--rk-cols", `34px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr) 62px ${cols.slice(4).map(() => "50px ").join("")}80px`);
+  const head = document.createElement("div");
+  head.className = "rk-row rk-head";
+  head.append(document.createElement("span"), ...cols.map(k => Object.assign(document.createElement("span"), { textContent: t.rkCols[k], className: k === "last" || cols.indexOf(k) > 3 ? "n" : "" })));
+  table.replaceChildren(head, ...p.rows.map((r, i) => {
+    const row = document.createElement("div");
+    row.className = "rk-row";
+    row.append(Object.assign(document.createElement("span"), { className: "rk-no", textContent: i + 1 }), ...cols.map(k => {
+      const input = Object.assign(document.createElement("input"), {
+        value: r[k], className: k === "link" ? "rk-link" : k === "last" || cols.indexOf(k) > 3 ? "n" : "", autocomplete: "off", spellcheck: false,
+        placeholder: k === "link" ? t.rkLinkPh : k === "last" ? t.rkLastPh : ""
+      });
+      input.dataset.r = i; input.dataset.k = k;
+      input.setAttribute("aria-label", `${i + 1} ${t.rkCols[k]}`);
+      return input;
+    }));
+    const acts = document.createElement("span");
+    acts.className = "rk-acts";
+    acts.append(...[["up", "↑", t.rkUp, i === 0], ["down", "↓", t.rkDown, i === p.rows.length - 1], ["del", "×", t.rkRemove, false]].map(([act, sign, label, off]) => {
+      const b = Object.assign(document.createElement("button"), { type: "button", textContent: sign, title: label, disabled: off });
+      b.dataset.act = act; b.dataset.r = i;
+      b.setAttribute("aria-label", `${label} ${i + 1}`);
+      return b;
+    }));
+    row.append(acts);
+    return row;
+  }));
+}
+function fillFromText(text){
+  const got = Ranking.parse(text), t = T();
+  if(!got.rows.length){ rkSay(text.trim() ? t.rkNone : "", true); return; }
+  if(got.name && !ed.name) ed.name = got.name;
+  edNow().rows = got.rows.map(r => toEdRow(r, false));
+  drawEd();
+  const lone = got.rows.filter(r => !r.artist).length;
+  rkSay([t.rkFound(got.rows.length), ...got.notes.map(n => t.rkNote[n]), lone ? t.rkNoArtist(lone) : ""].filter(Boolean).join(saved.lang === "en" ? ", " : "，"));
+}
+/* First problem in the working copy as { at, r, k, text }, or null. */
+function edProblem(){
+  const t = T();
+  for(const [at, p] of ed.periods.entries()){
+    const seen = new Map();
+    for(const [r, x] of p.rows.entries()){
+      if(!edFilled({ rows: [x] }).length) continue;
+      const bad = (k, text) => ({ at, r, k, text });
+      if(!x.title.trim()) return bad("title", t.rkErrTitle(r + 1));
+      if(x.link.trim() && !parseVideoLink(x.link)) return bad("link", t.rkErrLink(r + 1));
+      if(String(x.last).trim() && Ranking.readLast(x.last) === null) return bad("last", t.rkErrLast(r + 1));
+      const key = Ranking.keyOf(x.title, x.artist);
+      if(seen.has(key)) return bad("title", t.rkErrDup(seen.get(key) + 1, r + 1));
+      seen.set(key, r);
+    }
+  }
+  return ed.periods.some(p => edFilled(p).length) ? null : { at: ed.at, r: 0, k: "title", text: t.rkErrEmpty };
+}
+const edRanking = withLinks => Ranking.readRanking(Ranking.toFile({
+  name: ed.name, periods: ed.periods.filter(p => edFilled(p).length).map(p => ({ label: p.label, rows: edFilled(p).map(r => ({ ...r, link: withLinks ? r.link : "" })) }))
+}));
+function edCheck(){
+  const bad = edProblem();
+  if(!bad) return true;
+  if(ed.at !== bad.at) ed.at = bad.at;
+  drawEd();
+  const cell = $("rk-table").querySelector(`input[data-r="${bad.r}"][data-k="${bad.k}"]`);
+  if(cell){ cell.classList.add("bad"); cell.focus(); }
+  rkSay(bad.text, true);
+  return false;
+}
+function makerTab(tab){
+  for(const [name, on] of [["rank", tab === "rank"], ["hist", tab !== "rank"]]){
+    $("panel-" + name).hidden = !on;
+    $("tab-" + name).setAttribute("aria-selected", on);
+  }
+  $("confirm-import").hidden = tab === "rank";
+  $("rk-save").hidden = $("rk-export").hidden = tab !== "rank";
+}
+function openMaker(){
   stagedPayloads = []; stagedImport = null;
   $("paste-input").value = "";
   $("imp-preview").hidden = true;
   $("confirm-import").disabled = true;
+  $("rk-paste").value = "";
+  loadEd(ranking, true);
+  drawEd();
+  rkSay();
+  makerTab(datasetMeta.source === "custom" ? "hist" : "rank");
   $("import-modal").hidden = false;
+}
+$("open-import").onclick = $("demo-cta-btn").onclick = openMaker;
+$("tab-rank").onclick = () => makerTab("rank");
+$("tab-hist").onclick = () => makerTab("hist");
+$("rk-name").oninput = e => { ed.name = e.target.value; };
+$("rk-period").oninput = e => { edNow().label = e.target.value; };
+$("rk-pick").onchange = e => { ed.at = +e.target.value; $("rk-paste").value = ""; rkSay(); drawEd(); };
+$("rk-new").onclick = () => { ed.periods.push({ label: "", rows: [] }); ed.at = ed.periods.length - 1; $("rk-paste").value = ""; rkSay(); drawEd(); $("rk-period").focus(); };
+$("rk-del").onclick = () => {
+  if(edFilled(edNow()).length && !confirm(T().rkDelAsk(edNow().label || T().rkPeriodNo(ed.at + 1)))) return;
+  ed.periods.splice(ed.at, 1);
+  ed.at = Math.min(ed.at, ed.periods.length - 1);
+  drawEd();
+};
+$("rk-paste").oninput = e => { if(e.target.value.trim()) fillFromText(e.target.value); else rkSay(); };
+$("rk-swap").onclick = () => { edNow().rows.forEach(r => { [r.title, r.artist] = [r.artist, r.title]; }); drawEd(); };
+$("rk-add").onclick = () => {
+  edNow().rows.push(blankRow());
+  drawEd();
+  $("rk-table").querySelector(`input[data-r="${edNow().rows.length - 1}"]`).focus();
+};
+$("rk-table").oninput = e => { const { r, k } = e.target.dataset; edNow().rows[+r][k] = e.target.value; e.target.classList.remove("bad"); };
+$("rk-table").onclick = e => {
+  const b = e.target.closest("[data-act]");
+  if(!b) return;
+  const rows = edNow().rows, i = +b.dataset.r, act = b.dataset.act;
+  if(act === "del") rows.splice(i, 1);
+  else{ const j = act === "up" ? i - 1 : i + 1; [rows[i], rows[j]] = [rows[j], rows[i]]; }
+  drawEd();
+};
+// Several lines or cells pasted into a table field are a list, not one value
+$("rk-table").addEventListener("paste", e => {
+  const text = e.clipboardData.getData("text/plain");
+  if(!/\n.*\S/.test(text.trim())) return;
+  e.preventDefault();
+  $("rk-paste").value = text;
+  fillFromText(text);
+});
+$("rk-open").onclick = () => $("rk-file").click();
+$("rk-file").onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if(!file) return;
+  const text = file.size < 4e6 ? await file.text() : "", whole = Ranking.readFile(text);
+  if(whole){ loadEd(whole, false); drawEd(); rkSay(T().rkFound(edFilled(edNow()).length)); }
+  else fillFromText(text);
+};
+$("rk-export").onclick = () => {
+  if(!edCheck()) return;
+  const r = edRanking(true), name = (r.name || "ranking").replace(/[\\/:*?"<>|\s]+/g, "-");
+  downloadBlob(`${name}.json`, JSON.stringify(Ranking.toFile(r), null, 2), "application/json;charset=utf-8");
+};
+$("rk-save").onclick = async () => {
+  if(!edCheck()) return;
+  // Video links live in one place (saved.links), so an emptied cell clears the stored link too.
+  for(const p of ed.periods) for(const r of edFilled(p)) if(r.link.trim() !== (r.was || "")) setLink(Ranking.keyOf(r.title, r.artist), r.link);
+  const at = ed.periods.slice(0, ed.at).filter(p => edFilled(p).length).length;
+  ranking = edRanking(false);
+  saved.active = "ranking";
+  persist();
+  showRanking(ranking, Math.min(at, ranking.periods.length - 1));
+  $("import-modal").hidden = true;
+  if(!(await storeSet(RANK_KEY, Ranking.toFile(ranking)))) alert(T().quotaWarn);
 };
 $("close-import").onclick = $("cancel-import").onclick = () => { $("import-modal").hidden = true; };
 $("import-modal").onclick = e => { if(e.target === $("import-modal")) $("import-modal").hidden = true; };
@@ -4213,13 +4461,18 @@ $("confirm-import").onclick = async () => {
     plays: stagedImport.plays,
     meta: { source: "custom", format: stagedImport.format, importedAt: Date.now(), minPlaySec: +$("imp-min-sec").value }
   };
+  saved.active = "history";
+  persist();
   loadDataset(ds);
   const ok = await saveDatasetLocal(ds);
   $("import-modal").hidden = true;
   if(!ok) alert(T().quotaWarn);
 };
 $("reset-demo").onclick = async () => {
-  await clearDatasetLocal();
+  // Leaving the hand-made chart keeps it; it is still there under "Enter a ranking"
+  if(datasetMeta.source === "custom") await clearDatasetLocal();
+  saved.active = "demo";
+  persist();
   loadDataset(makeDemoData());
   $("import-modal").hidden = true;
 };
@@ -4242,7 +4495,9 @@ addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(renderDetai
   if(!tryLoadDemoLink() && !(await tryLoadShareHash())){
     loadDataset(makeDemoData());
     if(oldShareLink){ $("share-banner-txt").textContent = T().shStale; $("share-banner").hidden = false; }
-    const rec = await loadDatasetLocal();
+    ranking = Ranking.readRanking(await storeGet(RANK_KEY));
+    if(saved.active === "ranking" && ranking){ showRanking(ranking); return; }
+    const rec = saved.active === "demo" ? null : await loadDatasetLocal();
     if(rec && rec.songs && rec.plays){
       loadDataset({
         songs: rec.songs,
@@ -4250,7 +4505,7 @@ addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(renderDetai
         meta: rec.meta || { source: "custom", format: "Local", minPlaySec: 30 }
       });
     }
-  }
+  }else ranking = Ranking.readRanking(await storeGet(RANK_KEY));
 })();
 </script>
 </body>
