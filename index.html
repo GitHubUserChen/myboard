@@ -1259,6 +1259,7 @@ const I18N = {
     fileProtoWhy: "直接双击本地 HTML 时 YouTube 会拦截嵌入播放，建议使用 localhost 本地服务打开或切换哔哩哔哩源。",
     ytErrWhy: "该 YouTube 视频不允许嵌入或已下架，可换一个链接或切换 B站源。",
     ytNetWhy: "无法连接 YouTube，请检查网络或切换哔哩哔哩源。",
+    allFailedWhy: "已绑定的视频无法播放，也没有找到可用的备用源。可在下方换一个链接。",
     autoplayHint: "若浏览器拦截了自动播放，请点击画面中央播放键开始，或按「下一首」跳过。",
     mobileTapHint: "手机 Safari 若拦截了视频自动播放，轻点画面即可开播；或切「Apple 试听」可全自动连播。",
     tapAudioTitle: "点击开启声音", tapAudioSub: "iOS Safari 需要一次轻点来激活音频连播", tapAudioBtn: "开始播放声音",
@@ -1379,6 +1380,7 @@ const I18N = {
     fileProtoWhy: "YouTube blocks embeds on file:// URLs. Serve via localhost or switch source to Bilibili.",
     ytErrWhy: "This YouTube video blocks embedding or is unavailable. Try another link or switch to Bilibili.",
     ytNetWhy: "Could not reach YouTube. Check your network or switch to Bilibili.",
+    allFailedWhy: "The linked video can't play and no backup source was found. Paste another link below.",
     autoplayHint: "If autoplay was blocked, click the video once to start playback, or click Next.",
     mobileTapHint: "If mobile Safari pauses video autoplay, tap the player once — or switch to Apple Preview for hands-free autoplay.",
     tapAudioTitle: "Tap to Enable Sound", tapAudioSub: "iOS Safari requires one tap to unlock continuous audio playback", tapAudioBtn: "Enable Sound",
@@ -1791,22 +1793,22 @@ const ytProbePromise = (() => {
   });
 })();
 
-function pickSource(songId, pref){
+function pickSource(songId, pref, failed = new Set()){
   const v = sourcesOf(songId), own = localVideos.get(SONGS[songId].key);
-  if(own) return { kind: "mp4", id: own.url, start: 0 };
+  if(own && !failed.has("mp4")) return { kind: "mp4", id: own.url, start: 0 };
   if(pref === "apple") return { kind: "apple", id: songId, start: 0 };
   if(pref === "bili") return v.bv ? { kind: "bili", id: v.bv, start: v.bvStart, page: v.bvPage } : { kind: "apple", id: songId, start: 0 };
   if(pref === "yt") return v.yt ? { kind: "yt", id: v.yt, start: v.ytStart } : null;
-  // Auto priority:
+  // Auto priority, skipping any source that already failed on this track:
   // 1. Direct MP4/WebM if bound by user
-  if(v.mp4) return { kind: "mp4", id: v.mp4, start: v.mp4Start };
-  // 2. If YouTube is unreachable (e.g. China) or embed blocked: Apple Music Dynamic Stage FIRST (Bilibili becomes 3rd fallback)
-  if(!ytEmbedEnv.ok || ytReachable === false){
-    return { kind: "apple", id: songId, start: 0 };
-  }
-  // 3. International / YouTube reachable: YouTube -> Apple Music Stage -> Bilibili
-  if(v.yt) return { kind: "yt", id: v.yt, start: v.ytStart };
-  return { kind: "apple", id: songId, start: 0 };
+  // 2. YouTube (skipped when unreachable, e.g. China, or embeds are impossible)
+  // 3. Apple Music Dynamic Stage
+  // 4. Bilibili
+  if(v.mp4 && !failed.has("mp4")) return { kind: "mp4", id: v.mp4, start: v.mp4Start };
+  if(ytEmbedEnv.ok && ytReachable !== false && v.yt && !failed.has("yt")) return { kind: "yt", id: v.yt, start: v.ytStart };
+  if(!failed.has("apple")) return { kind: "apple", id: songId, start: 0 };
+  if(v.bv && !failed.has("bili")) return { kind: "bili", id: v.bv, start: v.bvStart, page: v.bvPage };
+  return null;
 }
 
 const ARTIST_ALIASES = {
@@ -2528,6 +2530,8 @@ const run = {
   appleReady: false, appleFailed: false, appleToken: 0,
   mp4Ready: false, mp4Failed: false,
   activeSrc: null, // { kind: 'yt'|'bili'|'apple'|'mp4', id, start, page } | null
+  failed: new Set(), // source kinds that failed on the current track
+  retryOnResume: false, // a source failed while paused
   rafId: 0, lastNow: 0, pauseDelayId: 0
 };
 
@@ -2577,6 +2581,18 @@ function setSlate(show, title = "", sub = "", buttons = []){
   });
 }
 
+// Auto mode: the current source can't play, so restart this track on the next one.
+// Returns false when the source is locked by the user (or the clip is over), so the caller shows its own message.
+function fallbackSource(kind){
+  if(saved.source !== "auto" || $("stage").hidden) return false;
+  if(run.phase !== "cue" && run.phase !== "play") return false;
+  if(!run.activeSrc || run.activeSrc.kind !== kind) return false;
+  run.failed.add(kind);
+  if(run.paused) run.retryOnResume = true;
+  else show(run.i, run.failed);
+  return true;
+}
+
 function loadYtApi(){
   if(!ytEmbedEnv.ok || run.player || loadYtApi.busy) return;
   const make = () => {
@@ -2606,6 +2622,8 @@ function loadYtApi(){
           }
         },
         onError: () => {
+          if(!run.activeSrc || run.activeSrc.kind !== "yt") return; // late error from an earlier track
+          if(fallbackSource("yt")) return;
           run.ytFailed = true;
           $("ytbox").hidden = true;
           showPoster(T().ytErrWhy);
@@ -2681,10 +2699,14 @@ function startMp4Track(url, startSec){
   v.onloadedmetadata = () => {
     try{ if(startSec > 0 && startSec < v.duration) v.currentTime = startSec; }catch(e){}
   };
-  v.onerror = () => { run.mp4Failed = true; $("mp4box").hidden = true; showPoster(T().noVideoWhy); };
+  v.onerror = () => {
+    if(!run.activeSrc || run.activeSrc.kind !== "mp4" || fallbackSource("mp4")) return;
+    run.mp4Failed = true; $("mp4box").hidden = true; showPoster(T().noVideoWhy);
+  };
   const pr = v.play();
   if(pr && pr.then){
     pr.then(() => { run.mp4Ready = true; }).catch(() => {
+      if(!run.activeSrc || run.activeSrc.kind !== "mp4" || v.getAttribute("src") !== url) return;
       run.mp4Failed = true;
       $("hint").textContent = isMobile ? T().mobileTapHint : T().autoplayHint;
     });
@@ -2703,16 +2725,7 @@ function startAppleTrack(song, token){
   const playInfo = info => {
     if(token !== run.appleToken || $("stage").hidden) return;
     if(!info || !info.previewUrl){
-      // Fallback 3rd tier: if Apple Music preview not found and Bilibili BV exists in Auto mode, switch to Bilibili!
-      const v = sourcesOf(song.id);
-      if(saved.source === "auto" && v.bv){
-        run.activeSrc = { kind: "bili", id: v.bv, start: v.bvStart, page: v.bvPage };
-        $("poster").hidden = true;
-        $("bilibox").hidden = false;
-        if(isMobile) $("shield").classList.add("pass");
-        $("bili-iframe").src = biliEmbedUrl(v.bv, v.bvStart, v.bvPage);
-        return;
-      }
+      if(fallbackSource("apple")) return;
       run.appleFailed = true;
       showPoster(t.appleMiss);
       return;
@@ -2729,9 +2742,12 @@ function startAppleTrack(song, token){
         if(token !== run.appleToken) return;
         audioUnlocked = true;
         run.appleReady = true;
+        run.appleFailed = false; // the preview may arrive after the cue gate gave up
         setSlate(false);
-      }).catch(() => {
+      }).catch(err => {
         if(token !== run.appleToken) return;
+        // A broken preview file (not an autoplay block) moves on to the next source
+        if(err && err.name === "NotSupportedError" && fallbackSource("apple")) return;
         // Show an explicit one-tap sound unlock button on mobile Safari instead of staying silent
         setCurtain(0, 200);
         setSlate(true, t.tapAudioTitle, t.tapAudioSub, [{
@@ -2754,7 +2770,7 @@ function startAppleTrack(song, token){
   fetchApplePreview(song).then(playInfo);
 }
 
-function show(i){
+function show(i, failed = new Set()){
   clearTimeout(run.pauseDelayId);
   run.i = i;
   run.phase = "cue";
@@ -2764,10 +2780,12 @@ function show(i){
   run.waited = 0;
   run.ytFailed = false;
   run.ytState = -1;
+  run.failed = failed;
+  run.retryOnResume = false;
 
   const t = T(), e = run.queue[i], s = SONGS[e.song];
   const pref = saved.source;
-  const picked = pickSource(s.id, pref);
+  const picked = pickSource(s.id, pref, failed);
 
   // Reset overlays & curtain to clean black before media swap
   setCurtain(1, 0);
@@ -2823,6 +2841,7 @@ function show(i){
     if(pref === "bili") why = t.noBiliWhy;
     else if(pref === "yt") why = picked ? t[ytEmbedEnv.why] : t.noYtWhy;
     else if(picked && picked.kind === "yt" && !ytEmbedEnv.ok) why = t[ytEmbedEnv.why];
+    else if(failed.size) why = t.allFailedWhy;
     showPoster(why);
   }
 
@@ -3100,6 +3119,7 @@ function setPaused(p){
     }, 120);
   }else{
     setSlate(false);
+    if(run.retryOnResume){ show(run.i, run.failed); return; }
     if(run.activeSrc && run.activeSrc.kind === "yt" && run.ytReady){
       try{ run.player.playVideo(); }catch(e){}
       run.pauseDelayId = setTimeout(() => { if(!run.paused) setCurtain(0, 320, "ease-out"); }, 260);
